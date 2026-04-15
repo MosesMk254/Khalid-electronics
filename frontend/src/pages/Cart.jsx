@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import SEO from "../components/common/SEO";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
+import ShippingCalculator from "../components/cart/ShippingCalculator";
 
 export default function Cart() {
   const {
@@ -16,6 +17,18 @@ export default function Cart() {
   } = useCart();
   const { formatPrice } = useCurrency();
   const [couponInput, setCouponInput] = useState("");
+  const [selectedCity, setSelectedCity] = useState("nairobi");
+
+  const shippingRates = {
+    nairobi: 500,
+    mombasa: 1000,
+    kisumu: 1000,
+    nakuru: 1000,
+    eldoret: 1000,
+    other: 1000,
+  };
+
+  const shippingCost = shippingRates[selectedCity];
 
   const handleApplyCoupon = (e) => {
     e.preventDefault();
@@ -178,7 +191,13 @@ export default function Cart() {
             </div>
 
             <div className="lg:w-1/3">
-              <div className="border border-gray-200 p-8 bg-gray-50 rounded-sm">
+              <ShippingCalculator
+                cartTotal={cartTotal}
+                selectedCity={selectedCity}
+                setSelectedCity={setSelectedCity}
+              />
+
+              <div className="border border-gray-200 p-6 sm:p-8 bg-gray-50 rounded-sm">
                 <h2 className="text-lg font-bold text-gray-900 uppercase tracking-widest mb-6 border-b-2 border-gray-200 pb-4">
                   Cart Totals
                 </h2>
@@ -190,19 +209,22 @@ export default function Cart() {
                   </span>
                 </div>
 
-                <div className="flex justify-between items-start mb-6 text-sm border-b border-gray-200 pb-6">
-                  <span className="font-bold text-gray-900">Shipping</span>
-                  <div className="text-right text-gray-600">
-                    <p className="mb-1">
-                      Flat rate:{" "}
-                      <span className="text-gray-900 font-bold">
-                        {formatPrice(500)}
-                      </span>
-                    </p>
-                    <p className="text-xs">
-                      Shipping to <strong>Nairobi, Kenya</strong>.
-                    </p>
+                {coupon && (
+                  <div className="flex justify-between items-center mb-4 text-sm">
+                    <span className="font-bold text-green-600">
+                      Discount ({coupon.code})
+                    </span>
+                    <span className="text-green-600">
+                      -{formatPrice(coupon.discount)}
+                    </span>
                   </div>
+                )}
+
+                <div className="flex justify-between items-center mb-6 text-sm border-b border-gray-200 pb-6">
+                  <span className="font-bold text-gray-900">Shipping</span>
+                  <span className="text-gray-900 font-bold">
+                    {formatPrice(shippingCost)}
+                  </span>
                 </div>
 
                 <div className="flex justify-between items-center mb-8">
@@ -210,7 +232,9 @@ export default function Cart() {
                     Total
                   </span>
                   <span className="text-2xl font-bold text-[#e52e2e]">
-                    {formatPrice(cartTotal + (cartTotal > 0 ? 500 : 0))}
+                    {formatPrice(
+                      cartTotal - (coupon?.discount || 0) + shippingCost,
+                    )}
                   </span>
                 </div>
 
@@ -220,6 +244,15 @@ export default function Cart() {
                 >
                   Proceed to Checkout
                 </Link>
+
+                <div className="mt-4 text-center">
+                  <Link
+                    to="/shop"
+                    className="text-sm text-gray-600 hover:text-gray-900 underline"
+                  >
+                    ← Continue Shopping
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

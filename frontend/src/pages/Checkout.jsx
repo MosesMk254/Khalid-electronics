@@ -2,14 +2,26 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SEO from "../components/common/SEO";
 import CheckoutSummary from "../components/cart/CheckoutSummary";
+import CheckoutProgress from "../components/checkout/CheckoutProgress";
+import TrustSignals from "../components/common/TrustSignals";
+import DeliveryEstimate from "../components/common/DeliveryEstimate";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { useCurrency } from "../context/CurrencyContext";
 import api, { API_BASE_URL } from "../services/api";
+import {
+  validateField,
+  validateAllFields,
+  formatPhoneNumber,
+} from "../utils/formValidation";
 
 export default function Checkout() {
-  const { cartItems, cartTotal, clearCart } = useCart();
+  const { cartItems, cartTotal, clearCart, coupon } = useCart();
   const { isAuthenticated, user } = useAuth();
+  const { formatPrice } = useCurrency();
   const navigate = useNavigate();
+
+  const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
@@ -17,6 +29,9 @@ export default function Checkout() {
   const [validationErrors, setValidationErrors] = useState({});
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
+  const [checkoutAsGuest, setCheckoutAsGuest] = useState(false);
+  const [createAccount, setCreateAccount] = useState(false);
+  const [password, setPassword] = useState("");
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -25,14 +40,31 @@ export default function Checkout() {
     phone: "",
     address: "",
     apartment: "",
-    city: "",
+    city: "Nairobi",
     country: "Kenya",
     orderNotes: "",
   });
 
+  const [shippingOptions, setShippingOptions] = useState({
+    city: "nairobi",
+  });
+
+  const shippingRates = {
+    nairobi: 500,
+    mombasa: 1000,
+    kisumu: 1000,
+    nakuru: 1000,
+    eldoret: 1000,
+    other: 1000,
+  };
+
+  const subtotal = cartTotal - (coupon?.discount || 0);
+  const shippingCost = shippingRates[shippingOptions.city];
+  const totalAmount = subtotal + shippingCost;
+
   useEffect(() => {
     const fetchAddresses = async () => {
-      if (isAuthenticated && user) {
+      if (isAuthenticated && user && !checkoutAsGuest) {
         try {
           const response = await api.get("/addresses");
           setAddresses(response.data);
@@ -65,7 +97,7 @@ export default function Checkout() {
     };
 
     fetchAddresses();
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, checkoutAsGuest]);
 
   const populateFormWithAddress = (address) => {
     const nameParts = address.full_name.split(" ");
@@ -103,7 +135,7 @@ export default function Checkout() {
         phone: user?.phone || "",
         address: "",
         apartment: "",
-        city: "",
+        city: "Nairobi",
         country: "Kenya",
         orderNotes: "",
       });
@@ -112,38 +144,40 @@ export default function Checkout() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (validationErrors[name]) {
-      setValidationErrors((prev) => ({ ...prev, [name]: "" }));
+    let processedValue = value;
+
+    if (name === "phone") {
+      processedValue = formatPhoneNumber(value);
     }
+
+    setFormData((prev) => ({ ...prev, [name]: processedValue }));
+
+    const error = validateField(name, processedValue, formData);
+    setValidationErrors((prev) => ({ ...prev, [name]: error }));
   };
 
-  const validateForm = () => {
-    const errors = {};
-
-    if (!formData.firstName.trim()) errors.firstName = "First name is required";
-    if (!formData.lastName.trim()) errors.lastName = "Last name is required";
-    if (!formData.email.trim()) {
-      errors.email = "Email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      errors.email = "Invalid email format";
+  const handleStepChange = (step) => {
+    if (step > currentStep) {
+      if (currentStep === 1) {
+        const errors = validateAllFields(formData);
+        if (Object.keys(errors).length > 0) {
+          setValidationErrors(errors);
+          setError("Please fill in all required fields correctly");
+          return;
+        }
+      }
     }
-    if (!formData.phone.trim()) {
-      errors.phone = "Phone number is required";
-    } else if (!/^\+?[0-9]{9,15}$/.test(formData.phone.replace(/\s/g, ""))) {
-      errors.phone = "Invalid phone number";
-    }
-    if (!formData.address.trim()) errors.address = "Address is required";
-    if (!formData.city.trim()) errors.city = "City is required";
-    if (!formData.country.trim()) errors.country = "Country is required";
-
-    setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
+    setCurrentStep(step);
+    setError(null);
   };
 
-  const handlePlaceOrder = async (checkoutMethod) => {
-    if (!validateForm()) {
+  const handlePlaceOrder = async () => {
+    const errors = validateAllFields(formData);
+    if (Object.keys(errors).length > 0) {
+      setValidationErrors(errors);
       setError("Please fill in all required fields correctly");
+      setCurrentStep(1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -162,14 +196,24 @@ export default function Checkout() {
         customer_address: fullAddress,
         customer_city: formData.city,
         customer_country: formData.country,
-        total_amount: cartTotal + 500,
-        checkout_method: checkoutMethod,
+        total_amount: totalAmount,
+        shipping_cost: shippingCost,
+        shipping_method:
+          shippingOptions.city === "nairobi" ? "Same day" : "1-2 days",
+        checkout_method: "Online Order",
+        coupon_code: coupon?.code || null,
+        discount_amount: coupon?.discount || 0,
         items: cartItems.map((item) => ({
           product_id: item.product_id,
           variant_id: item.variant?.id || null,
           quantity: item.quantity,
         })),
       };
+
+      if (checkoutAsGuest && createAccount && password) {
+        orderData.create_account = true;
+        orderData.password = password;
+      }
 
       const response = await fetch(`${API_BASE_URL}/orders`, {
         method: "POST",
@@ -186,21 +230,14 @@ export default function Checkout() {
       }
 
       clearCart();
-
       setSuccess(true);
       setOrderDetails({
         trackingId: data.tracking_id,
         whatsappUrl: data.whatsapp_url,
-        checkoutMethod: checkoutMethod,
+        checkoutMethod: "Online Order",
       });
       setLoading(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
-
-      if (checkoutMethod === "WhatsApp" && data.whatsapp_url) {
-        setTimeout(() => {
-          window.location.href = data.whatsapp_url;
-        }, 2000);
-      }
     } catch (err) {
       setError(err.message);
       setLoading(false);
@@ -210,14 +247,14 @@ export default function Checkout() {
 
   if (cartItems.length === 0 && !success) {
     return (
-      <div className="bg-white min-h-screen pt-20 text-center">
+      <div className="bg-white min-h-screen pt-20 text-center px-4">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">
           Checkout is unavailable.
         </h2>
         <p className="text-gray-500 mb-8">Your cart is empty.</p>
         <Link
           to="/shop"
-          className="bg-gray-900 text-white font-bold px-8 py-4 uppercase text-xs hover:bg-accent-500"
+          className="inline-block bg-gray-900 text-white font-bold px-8 py-4 uppercase text-xs hover:bg-accent-500"
         >
           Return to Shop
         </Link>
@@ -229,8 +266,8 @@ export default function Checkout() {
     <div className="bg-white min-h-screen pb-20">
       <SEO title="Checkout | Khalid Electronics" />
 
-      <div className="bg-[#f4f5f8] py-8 border-b border-gray-200 mb-10 text-center">
-        <h1 className="text-2xl font-bold uppercase tracking-tight text-gray-900 mb-2">
+      <div className="bg-[#f4f5f8] py-6 sm:py-8 border-b border-gray-200 mb-6 sm:mb-10 text-center px-4">
+        <h1 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-gray-900 mb-2">
           Checkout
         </h1>
         <p className="text-xs text-gray-500 font-medium tracking-wider uppercase">
@@ -239,33 +276,17 @@ export default function Checkout() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 space-y-4">
-          <div className="bg-gray-50 border-t-2 border-gray-900 p-4 text-sm text-gray-600">
-            Returning customer?{" "}
-            <Link
-              to="/login"
-              className="text-gray-900 font-bold hover:text-accent-500"
-            >
-              Click here to login
-            </Link>
-          </div>
-          <div className="bg-gray-50 border-t-2 border-gray-900 p-4 text-sm text-gray-600">
-            Have a coupon?{" "}
-            <button className="text-gray-900 font-bold hover:text-accent-500">
-              Click here to enter your code
-            </button>
-          </div>
-        </div>
+        {!success && <CheckoutProgress currentStep={currentStep} />}
 
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded">
+          <div className="mb-6 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
             <p className="font-semibold">Error:</p>
-            <p>{error}</p>
+            <p className="text-sm">{error}</p>
           </div>
         )}
 
         {success && orderDetails && (
-          <div className="mb-6 bg-green-50 border border-green-200 text-green-800 px-6 py-4 rounded">
+          <div className="mb-6 bg-green-50 border border-green-200 text-green-800 px-4 sm:px-6 py-4 rounded-lg">
             <div className="flex items-start">
               <svg
                 className="w-6 h-6 mr-3 flex-shrink-0 mt-0.5"
@@ -282,26 +303,35 @@ export default function Checkout() {
                 <p className="font-bold text-lg mb-2">
                   Your order has been placed successfully!
                 </p>
-                <p className="mb-3">
+                <p className="mb-3 text-sm">
                   Order Tracking ID:{" "}
                   <span className="font-mono font-bold">
                     {orderDetails.trackingId}
                   </span>
                 </p>
-                {orderDetails.checkoutMethod === "WhatsApp" ? (
-                  <p className="text-sm mb-4">
-                    You will be redirected to WhatsApp to confirm your order
-                    details. Please complete the confirmation to finalize your
-                    purchase.
+                <div className="bg-white border border-green-300 rounded-lg p-4 mb-4">
+                  <p className="text-sm font-semibold text-green-900 mb-2">
+                    📧 Order Confirmation Email Sent!
                   </p>
-                ) : (
-                  <p className="text-sm mb-4">
-                    You can track your order status using the tracking ID above.
-                    We will contact you shortly to confirm your order details.
+                  <p className="text-sm text-gray-700">
+                    We've sent a confirmation email to your inbox. You will be
+                    contacted soon and your order will be dispatched.
                   </p>
-                )}
+                </div>
+                <div className="bg-white border border-green-300 rounded-lg p-4 mb-4">
+                  <p className="text-sm font-semibold text-green-900 mb-2">
+                    ✅ Admin Notified
+                  </p>
+                  <p className="text-sm text-gray-700">
+                    Our team has been automatically notified via email and will
+                    process your order shortly.
+                  </p>
+                </div>
+                <p className="text-sm mb-4">
+                  You can track your order status using the tracking ID above.
+                </p>
 
-                <div className="mt-4 flex gap-3">
+                <div className="mt-4 flex flex-wrap gap-3">
                   <Link
                     to={`/track-order?tracking_id=${orderDetails.trackingId}`}
                     className="text-sm text-green-700 hover:text-green-900 font-semibold underline"
@@ -320,243 +350,562 @@ export default function Checkout() {
           </div>
         )}
 
-        {!isAuthenticated ? (
-          <div className="max-w-2xl mx-auto text-center py-16">
-            <div className="bg-white border-2 border-gray-200 rounded-lg p-12 shadow-sm">
-              <div className="text-6xl mb-6">🔒</div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                Login Required
-              </h2>
-              <p className="text-gray-600 mb-8">
-                Please log in to your account to proceed with checkout. If you
-                don't have an account, you can create one in seconds!
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  to="/login"
-                  state={{ from: "/checkout" }}
-                  className="inline-block bg-accent-500 text-white font-bold text-sm uppercase tracking-widest px-8 py-3 hover:bg-gray-900 transition-colors rounded"
-                >
-                  Login to Continue
-                </Link>
-                <Link
-                  to="/register"
-                  state={{ from: "/checkout" }}
-                  className="inline-block bg-gray-100 text-gray-900 font-bold text-sm uppercase tracking-widest px-8 py-3 hover:bg-gray-200 transition-colors rounded border-2 border-gray-300"
-                >
-                  Create Account
-                </Link>
-              </div>
-              <p className="text-xs text-gray-500 mt-6">
-                Your cart items are saved and will be here when you return
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col lg:flex-row gap-10">
-            <div className="lg:w-7/12">
-              <h3 className="text-lg font-bold text-gray-900 uppercase tracking-widest mb-6 border-b border-gray-200 pb-4">
-                Billing Details
-              </h3>
-
-              {addresses.length > 0 && (
-                <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded">
-                  <label className="block text-sm font-bold text-gray-900 mb-2">
-                    Use Saved Address
-                  </label>
-                  <select
-                    value={selectedAddressId || ""}
-                    onChange={handleAddressSelect}
-                    className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-gray-900 rounded"
-                  >
-                    <option value="">Enter address manually</option>
-                    {addresses.map((address) => (
-                      <option key={address.id} value={address.id}>
-                        {address.full_name} - {address.address_line1},{" "}
-                        {address.city}
-                        {address.is_default ? " (Default)" : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-xs text-gray-600 mt-2">
-                    Select a saved address or enter manually below. You can
-                    manage addresses in your{" "}
+        {!success && (
+          <>
+            {!isAuthenticated && !checkoutAsGuest && (
+              <div className="mb-8 bg-blue-50 border-2 border-blue-200 rounded-lg p-6">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div className="flex-1">
+                    <h3 className="font-bold text-gray-900 mb-2">
+                      Already have an account?
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      Login to use saved addresses and track orders easily
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                     <Link
-                      to="/account"
-                      className="text-blue-600 hover:underline"
+                      to="/login"
+                      state={{ from: "/checkout" }}
+                      className="text-center bg-accent-500 text-white font-bold text-xs uppercase px-6 py-3 hover:bg-accent-600 transition-colors rounded"
                     >
-                      account dashboard
+                      Login
                     </Link>
-                    .
-                  </p>
+                    <button
+                      onClick={() => setCheckoutAsGuest(true)}
+                      className="text-center bg-white text-gray-900 font-bold text-xs uppercase px-6 py-3 hover:bg-gray-100 transition-colors rounded border-2 border-gray-300"
+                    >
+                      Continue as Guest
+                    </button>
+                  </div>
                 </div>
-              )}
+              </div>
+            )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-2">
-                    First name <span className="text-[#e52e2e]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="firstName"
-                    value={formData.firstName}
-                    onChange={handleInputChange}
-                    className={`w-full border p-3 text-sm focus:outline-none focus:border-gray-900 ${
-                      validationErrors.firstName
-                        ? "border-red-500"
-                        : "border-gray-200"
-                    }`}
-                    required
-                  />
-                  {validationErrors.firstName && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {validationErrors.firstName}
+            <TrustSignals />
+
+            <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
+              <div className="lg:w-7/12">
+                {currentStep >= 1 && (
+                  <div className="mb-8">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-gray-900 uppercase tracking-widest">
+                        {currentStep === 1 ? "1. " : ""}Contact Information
+                      </h3>
+                      {currentStep > 1 && (
+                        <button
+                          onClick={() => setCurrentStep(1)}
+                          className="text-sm text-accent-500 hover:text-accent-600 font-medium"
+                        >
+                          Edit
+                        </button>
+                      )}
+                    </div>
+
+                    {currentStep === 1 ? (
+                      <>
+                        {isAuthenticated &&
+                          !checkoutAsGuest &&
+                          addresses.length > 0 && (
+                            <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                              <label className="block text-sm font-bold text-gray-900 mb-2">
+                                Use Saved Address
+                              </label>
+                              <select
+                                value={selectedAddressId || ""}
+                                onChange={handleAddressSelect}
+                                className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded"
+                              >
+                                <option value="">Enter address manually</option>
+                                {addresses.map((address) => (
+                                  <option key={address.id} value={address.id}>
+                                    {address.full_name} -{" "}
+                                    {address.address_line1}, {address.city}
+                                    {address.is_default ? " (Default)" : ""}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-900 mb-2">
+                              First name <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="firstName"
+                              value={formData.firstName}
+                              onChange={handleInputChange}
+                              className={`w-full border ${
+                                validationErrors.firstName
+                                  ? "border-red-500"
+                                  : "border-gray-300"
+                              } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded`}
+                              placeholder="John"
+                            />
+                            {validationErrors.firstName && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {validationErrors.firstName}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-900 mb-2">
+                              Last name <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="lastName"
+                              value={formData.lastName}
+                              onChange={handleInputChange}
+                              className={`w-full border ${
+                                validationErrors.lastName
+                                  ? "border-red-500"
+                                  : "border-gray-300"
+                              } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded`}
+                              placeholder="Doe"
+                            />
+                            {validationErrors.lastName && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {validationErrors.lastName}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mb-6">
+                          <label className="block text-sm font-bold text-gray-900 mb-2">
+                            Email address{" "}
+                            <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            className={`w-full border ${
+                              validationErrors.email
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded`}
+                            placeholder="john.doe@example.com"
+                          />
+                          {validationErrors.email && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {validationErrors.email}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mb-6">
+                          <label className="block text-sm font-bold text-gray-900 mb-2">
+                            Phone number <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            value={formData.phone}
+                            onChange={handleInputChange}
+                            className={`w-full border ${
+                              validationErrors.phone
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded`}
+                            placeholder="+254 712 345 678"
+                          />
+                          {validationErrors.phone && (
+                            <p className="text-red-500 text-xs mt-1">
+                              {validationErrors.phone}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="mb-6">
+                          <label className="block text-sm font-bold text-gray-900 mb-2">
+                            Street address{" "}
+                            <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            name="address"
+                            value={formData.address}
+                            onChange={handleInputChange}
+                            className={`w-full border ${
+                              validationErrors.address
+                                ? "border-red-500"
+                                : "border-gray-300"
+                            } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded mb-3`}
+                            placeholder="House number and street name"
+                          />
+                          {validationErrors.address && (
+                            <p className="text-red-500 text-xs mt-1 mb-3">
+                              {validationErrors.address}
+                            </p>
+                          )}
+                          <input
+                            type="text"
+                            name="apartment"
+                            value={formData.apartment}
+                            onChange={handleInputChange}
+                            className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded"
+                            placeholder="Apartment, suite, unit, etc. (optional)"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
+                          <div>
+                            <label className="block text-sm font-bold text-gray-900 mb-2">
+                              City <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="city"
+                              value={formData.city}
+                              onChange={handleInputChange}
+                              className={`w-full border ${
+                                validationErrors.city
+                                  ? "border-red-500"
+                                  : "border-gray-300"
+                              } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded`}
+                              placeholder="Nairobi"
+                            />
+                            {validationErrors.city && (
+                              <p className="text-red-500 text-xs mt-1">
+                                {validationErrors.city}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-bold text-gray-900 mb-2">
+                              Country <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="country"
+                              value={formData.country}
+                              onChange={handleInputChange}
+                              className="w-full border border-gray-300 p-3 text-sm bg-gray-50 focus:outline-none rounded"
+                              readOnly
+                            />
+                          </div>
+                        </div>
+
+                        {checkoutAsGuest && (
+                          <div className="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                            <label className="flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={createAccount}
+                                onChange={(e) =>
+                                  setCreateAccount(e.target.checked)
+                                }
+                                className="mr-3"
+                              />
+                              <span className="text-sm font-medium text-gray-900">
+                                Create an account for faster checkout next time
+                              </span>
+                            </label>
+                            {createAccount && (
+                              <div className="mt-4">
+                                <label className="block text-sm font-bold text-gray-900 mb-2">
+                                  Password
+                                </label>
+                                <input
+                                  type="password"
+                                  value={password}
+                                  onChange={(e) => setPassword(e.target.value)}
+                                  className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded"
+                                  placeholder="Create a password"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <button
+                          onClick={() => handleStepChange(2)}
+                          className="w-full bg-accent-500 text-white font-bold text-sm uppercase tracking-widest py-4 hover:bg-accent-600 transition-colors rounded"
+                        >
+                          Continue to Shipping
+                        </button>
+                      </>
+                    ) : (
+                      <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+                        <p className="font-medium text-gray-900">
+                          {formData.firstName} {formData.lastName}
+                        </p>
+                        <p className="text-gray-600">{formData.email}</p>
+                        <p className="text-gray-600">{formData.phone}</p>
+                        <p className="text-gray-600">
+                          {formData.address}
+                          {formData.apartment && `, ${formData.apartment}`}
+                        </p>
+                        <p className="text-gray-600">
+                          {formData.city}, {formData.country}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {currentStep >= 2 && (
+                  <div className="mb-8">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-gray-900 uppercase tracking-widest">
+                        {currentStep === 2 ? "2. " : ""}Shipping Method
+                      </h3>
+                      {currentStep > 2 && (
+                        <button
+                          onClick={() => setCurrentStep(2)}
+                          className="text-sm text-accent-500 hover:text-accent-600 font-medium"
+                        >
+                          Edit
+                        </button>
+                      )}
+                    </div>
+
+                    {currentStep === 2 ? (
+                      <>
+                        <div className="mb-6">
+                          <label className="block text-sm font-bold text-gray-900 mb-3">
+                            Select City for Shipping
+                          </label>
+                          <select
+                            value={shippingOptions.city}
+                            onChange={(e) =>
+                              setShippingOptions((prev) => ({
+                                ...prev,
+                                city: e.target.value,
+                              }))
+                            }
+                            className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded"
+                          >
+                            <option value="nairobi">Nairobi</option>
+                            <option value="mombasa">Mombasa</option>
+                            <option value="kisumu">Kisumu</option>
+                            <option value="nakuru">Nakuru</option>
+                            <option value="eldoret">Eldoret</option>
+                            <option value="other">Other Cities</option>
+                          </select>
+                        </div>
+
+                        <div className="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                          <div className="flex justify-between items-center mb-3">
+                            <span className="text-sm font-bold text-gray-900">
+                              Shipping Cost:
+                            </span>
+                            <span className="text-lg font-bold text-accent-500">
+                              {formatPrice(shippingCost)}
+                            </span>
+                          </div>
+                          <DeliveryEstimate
+                            city={shippingOptions.city}
+                            deliveryType={
+                              shippingOptions.city === "nairobi"
+                                ? "standard"
+                                : "standard"
+                            }
+                          />
+                        </div>
+
+                        <div className="flex gap-3">
+                          <button
+                            onClick={() => setCurrentStep(1)}
+                            className="flex-1 bg-gray-200 text-gray-900 font-bold text-sm uppercase tracking-widest py-4 hover:bg-gray-300 transition-colors rounded"
+                          >
+                            Back
+                          </button>
+                          <button
+                            onClick={() => handleStepChange(3)}
+                            className="flex-1 bg-accent-500 text-white font-bold text-sm uppercase tracking-widest py-4 hover:bg-accent-600 transition-colors rounded"
+                          >
+                            Review Order
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+                        <p className="font-medium text-gray-900">
+                          Shipping to{" "}
+                          {shippingOptions.city.charAt(0).toUpperCase() +
+                            shippingOptions.city.slice(1)}
+                        </p>
+                        <p className="text-gray-600">
+                          {formatPrice(shippingCost)}
+                        </p>
+                        <DeliveryEstimate
+                          city={shippingOptions.city}
+                          deliveryType="standard"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {currentStep === 3 && (
+                  <div className="mb-8">
+                    <h3 className="text-lg font-bold text-gray-900 uppercase tracking-widest mb-6">
+                      3. Review Your Order
+                    </h3>
+
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                      <p className="text-sm text-yellow-800 font-medium">
+                        ⚠️ Please review all details carefully before placing
+                        your order
+                      </p>
+                    </div>
+
+                    <div className="space-y-4 mb-6">
+                      <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                        <h4 className="font-bold text-gray-900 mb-2">
+                          Contact & Shipping
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          {formData.firstName} {formData.lastName}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          {formData.email}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          {formData.phone}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          {formData.address}
+                          {formData.apartment && `, ${formData.apartment}`}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          {formData.city}, {formData.country}
+                        </p>
+                      </div>
+
+                      <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                        <h4 className="font-bold text-gray-900 mb-2">
+                          Shipping Method
+                        </h4>
+                        <p className="text-sm text-gray-600">
+                          Shipping to{" "}
+                          {shippingOptions.city.charAt(0).toUpperCase() +
+                            shippingOptions.city.slice(1)}{" "}
+                          - {formatPrice(shippingCost)}
+                        </p>
+                        <DeliveryEstimate
+                          city={shippingOptions.city}
+                          deliveryType="standard"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => setCurrentStep(2)}
+                        className="flex-1 bg-gray-200 text-gray-900 font-bold text-sm uppercase tracking-widest py-4 hover:bg-gray-300 transition-colors rounded"
+                      >
+                        Back
+                      </button>
+                      <button
+                        onClick={handlePlaceOrder}
+                        disabled={loading}
+                        className="flex-1 bg-green-600 text-white font-bold text-sm uppercase tracking-widest py-4 hover:bg-green-700 transition-colors rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {loading ? "Processing..." : "Place Order"}
+                      </button>
+                    </div>
+
+                    <p className="text-xs text-gray-500 text-center mt-4">
+                      By placing your order, you agree to our terms and
+                      conditions
                     </p>
-                  )}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:w-5/12">
+                <div className="sticky top-24">
+                  <div className="border border-gray-200 p-6 bg-gray-50 rounded-lg">
+                    <h2 className="text-lg font-bold text-gray-900 uppercase tracking-widest mb-6 border-b-2 border-gray-200 pb-4">
+                      Order Summary
+                    </h2>
+
+                    <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
+                      {cartItems.map((item) => (
+                        <div
+                          key={item.uniqueId}
+                          className="flex gap-3 pb-4 border-b border-gray-200"
+                        >
+                          <div className="w-16 h-16 border border-gray-200 flex-shrink-0">
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-900 line-clamp-2">
+                              {item.name}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              Qty: {item.quantity}
+                            </p>
+                          </div>
+                          <div className="text-sm font-bold text-gray-900">
+                            {formatPrice(item.price * item.quantity)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-3 mb-6 pb-6 border-b border-gray-200">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Subtotal</span>
+                        <span className="font-medium text-gray-900">
+                          {formatPrice(cartTotal)}
+                        </span>
+                      </div>
+                      {coupon && (
+                        <div className="flex justify-between text-sm">
+                          <span className="text-green-600">
+                            Discount ({coupon.code})
+                          </span>
+                          <span className="font-medium text-green-600">
+                            -{formatPrice(coupon.discount)}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Shipping</span>
+                        <span className="font-medium text-gray-900">
+                          {shippingCost === 0 ? (
+                            <span className="text-green-600">FREE</span>
+                          ) : (
+                            formatPrice(shippingCost)
+                          )}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-between items-center mb-6">
+                      <span className="text-lg font-bold text-gray-900 uppercase">
+                        Total
+                      </span>
+                      <span className="text-2xl font-bold text-accent-500">
+                        {formatPrice(totalAmount)}
+                      </span>
+                    </div>
+
+                    {currentStep < 3 && (
+                      <p className="text-xs text-gray-500 text-center">
+                        Complete all steps to place your order
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-2">
-                    Last name <span className="text-[#e52e2e]">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="lastName"
-                    value={formData.lastName}
-                    onChange={handleInputChange}
-                    className={`w-full border p-3 text-sm focus:outline-none focus:border-gray-900 ${
-                      validationErrors.lastName
-                        ? "border-red-500"
-                        : "border-gray-200"
-                    }`}
-                    required
-                  />
-                  {validationErrors.lastName && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {validationErrors.lastName}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-bold text-gray-900 mb-2">
-                  Company name (optional)
-                </label>
-                <input
-                  type="text"
-                  className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900"
-                />
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-bold text-gray-900 mb-2">
-                  Country / Region <span className="text-[#e52e2e]">*</span>
-                </label>
-                <select
-                  name="country"
-                  value={formData.country}
-                  onChange={handleInputChange}
-                  className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900 text-gray-600"
-                >
-                  <option>Kenya</option>
-                  <option>Uganda</option>
-                  <option>Tanzania</option>
-                </select>
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-bold text-gray-900 mb-2">
-                  Street address <span className="text-[#e52e2e]">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleInputChange}
-                  placeholder="House number and street name"
-                  className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900 mb-3"
-                  required
-                />
-                <input
-                  type="text"
-                  name="apartment"
-                  value={formData.apartment}
-                  onChange={handleInputChange}
-                  placeholder="Apartment, suite, unit, etc. (optional)"
-                  className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900"
-                />
-              </div>
-
-              <div className="mb-6">
-                <label className="block text-sm font-bold text-gray-900 mb-2">
-                  Town / City <span className="text-[#e52e2e]">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="city"
-                  value={formData.city}
-                  onChange={handleInputChange}
-                  className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-2">
-                    Phone <span className="text-[#e52e2e]">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    placeholder="+254712345678"
-                    className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-gray-900 mb-2">
-                    Email address <span className="text-[#e52e2e]">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleInputChange}
-                    className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900"
-                    required
-                  />
-                </div>
-              </div>
-
-              <h3 className="text-lg font-bold text-gray-900 uppercase tracking-widest mb-6 mt-12 border-b border-gray-200 pb-4">
-                Additional Information
-              </h3>
-              <div className="mb-6">
-                <label className="block text-sm font-bold text-gray-900 mb-2">
-                  Order notes (optional)
-                </label>
-                <textarea
-                  rows="4"
-                  name="orderNotes"
-                  value={formData.orderNotes}
-                  onChange={handleInputChange}
-                  placeholder="Notes about your order, e.g. special notes for delivery."
-                  className="w-full border border-gray-200 p-3 text-sm focus:outline-none focus:border-gray-900"
-                ></textarea>
               </div>
             </div>
-
-            <div className="lg:w-5/12">
-              <CheckoutSummary
-                onPlaceOrder={handlePlaceOrder}
-                loading={loading}
-              />
-            </div>
-          </div>
+          </>
         )}
       </div>
     </div>
