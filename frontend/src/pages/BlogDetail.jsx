@@ -225,23 +225,6 @@ export default function BlogDetail() {
           />
         </div>
 
-        <div className="mt-12 pt-8 border-t border-gray-200">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">
-            Share this article
-          </h3>
-          <div className="flex gap-3">
-            <button className="px-4 py-2 bg-[#1877F2] text-white rounded-sm hover:bg-opacity-90 transition-colors">
-              Facebook
-            </button>
-            <button className="px-4 py-2 bg-[#1DA1F2] text-white rounded-sm hover:bg-opacity-90 transition-colors">
-              Twitter
-            </button>
-            <button className="px-4 py-2 bg-[#25D366] text-white rounded-sm hover:bg-opacity-90 transition-colors">
-              WhatsApp
-            </button>
-          </div>
-        </div>
-
         <div className="mt-12 text-center">
           <Link
             to="/blog"
