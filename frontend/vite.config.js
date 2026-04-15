@@ -68,5 +68,12 @@ export default defineConfig({
     hmr: {
       overlay: false,
     },
+    proxy: {
+      "/api": {
+        target: "https://khalidelectronics.co.ke",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
   },
 });

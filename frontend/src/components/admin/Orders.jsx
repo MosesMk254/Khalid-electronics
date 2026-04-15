@@ -30,14 +30,18 @@ export default function Orders() {
 
   const updateOrderStatus = async (orderId, newStatus) => {
     try {
-      await api.put(`/orders/admin/${orderId}/status`, { status: newStatus });
+      await api.put(`/orders/${orderId}/status`, { status: newStatus });
       setOrders(
         orders.map((order) =>
           order.id === orderId ? { ...order, status: newStatus } : order,
         ),
       );
     } catch (error) {
-      alert("Failed to update order status");
+      console.error("Failed to update order status:", error);
+      alert(
+        "Failed to update order status: " +
+          (error.response?.data?.error || error.message),
+      );
     }
   };
 
