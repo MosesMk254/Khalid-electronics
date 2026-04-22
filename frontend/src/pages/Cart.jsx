@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import SEO from "../components/common/SEO";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
@@ -9,26 +9,30 @@ export default function Cart() {
   const {
     cartItems,
     cartTotal,
+    cartCount,
     removeFromCart,
     updateQuantity,
-    applyCouponCode,
+    clearCart,
     coupon,
+    applyCouponCode,
     removeCoupon,
+    shippingCity,
+    setShippingCity,
   } = useCart();
   const { formatPrice } = useCurrency();
+  const navigate = useNavigate();
   const [couponInput, setCouponInput] = useState("");
-  const [selectedCity, setSelectedCity] = useState("nairobi");
 
   const shippingRates = {
-    nairobi: 500,
-    mombasa: 1000,
-    kisumu: 1000,
-    nakuru: 1000,
-    eldoret: 1000,
-    other: 1000,
+    nairobi: 300,
+    mombasa: 500,
+    kisumu: 500,
+    nakuru: 500,
+    eldoret: 500,
+    other: 500,
   };
 
-  const shippingCost = shippingRates[selectedCity];
+  const shippingCost = shippingRates[shippingCity];
 
   const handleApplyCoupon = (e) => {
     e.preventDefault();
@@ -193,8 +197,8 @@ export default function Cart() {
             <div className="lg:w-1/3">
               <ShippingCalculator
                 cartTotal={cartTotal}
-                selectedCity={selectedCity}
-                setSelectedCity={setSelectedCity}
+                selectedCity={shippingCity}
+                setSelectedCity={setShippingCity}
               />
 
               <div className="border border-gray-200 p-6 sm:p-8 bg-gray-50 rounded-sm">

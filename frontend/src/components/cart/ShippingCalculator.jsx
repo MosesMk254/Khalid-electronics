@@ -1,15 +1,18 @@
+import { useCart } from "../../context/CartContext";
+
 export default function ShippingCalculator({
   cartTotal,
   selectedCity,
   setSelectedCity,
 }) {
+  const { customCityName, setCustomCityName } = useCart();
   const shippingRates = {
-    nairobi: 500,
-    mombasa: 1000,
-    kisumu: 1000,
-    nakuru: 1000,
-    eldoret: 1000,
-    other: 1000,
+    nairobi: 300,
+    mombasa: 500,
+    kisumu: 500,
+    nakuru: 500,
+    eldoret: 500,
+    other: 500,
   };
 
   const deliveryTimes = {
@@ -44,14 +47,29 @@ export default function ShippingCalculator({
             onChange={(e) => setSelectedCity(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
           >
-            <option value="nairobi">Nairobi - KES 500</option>
-            <option value="mombasa">Mombasa - KES 1,000</option>
-            <option value="kisumu">Kisumu - KES 1,000</option>
-            <option value="nakuru">Nakuru - KES 1,000</option>
-            <option value="eldoret">Eldoret - KES 1,000</option>
-            <option value="other">Other Cities - KES 1,000</option>
+            <option value="nairobi">Nairobi - KES 300</option>
+            <option value="mombasa">Mombasa - KES 500</option>
+            <option value="kisumu">Kisumu - KES 500</option>
+            <option value="nakuru">Nakuru - KES 500</option>
+            <option value="eldoret">Eldoret - KES 500</option>
+            <option value="other">Other Cities - KES 500</option>
           </select>
         </div>
+
+        {selectedCity === "other" && (
+          <div>
+            <label className="block text-xs font-medium text-gray-700 mb-1">
+              Specify Your City
+            </label>
+            <input
+              type="text"
+              value={customCityName}
+              onChange={(e) => setCustomCityName(e.target.value)}
+              placeholder="Enter your city name"
+              className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
+            />
+          </div>
+        )}
 
         <div className="pt-3 border-t border-gray-300">
           <div className="flex justify-between items-center">

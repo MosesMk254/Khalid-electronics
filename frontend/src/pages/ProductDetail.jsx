@@ -216,6 +216,42 @@ export default function ProductDetail() {
         "@type": "Organization",
         name: "Khalid Electronics",
       },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: "0",
+          currency: "KES",
+        },
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "KE",
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 0,
+            maxValue: 1,
+            unitCode: "DAY",
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: 3,
+            unitCode: "DAY",
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "KE",
+        returnPolicyCategory:
+          "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/FreeReturn",
+      },
     },
   };
 
@@ -227,6 +263,47 @@ export default function ProductDetail() {
       reviewCount: reviewCount,
     };
   }
+
+  if (reviews && reviews.length > 0) {
+    productSchema.review = reviews.slice(0, 5).map((review) => ({
+      "@type": "Review",
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: review.rating || 5,
+        bestRating: 5,
+      },
+      author: {
+        "@type": "Person",
+        name: review.customer_name || "Anonymous",
+      },
+      reviewBody: review.comment || "",
+    }));
+  }
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://khalidelectronics.co.ke",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: product.category?.name || "Shop",
+        item: `https://khalidelectronics.co.ke/category/${product.category?.slug || "shop"}`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: product.name,
+        item: `https://khalidelectronics.co.ke/product/${product.slug}`,
+      },
+    ],
+  };
 
   return (
     <div className="bg-white pb-16">
@@ -241,9 +318,16 @@ export default function ProductDetail() {
         image={mainImage}
       />
 
-      <script type="application/ld+json">
-        {JSON.stringify(productSchema)}
-      </script>
+      {!loading && product && displayPrice && displayPrice > 0 && (
+        <>
+          <script type="application/ld+json">
+            {JSON.stringify(productSchema)}
+          </script>
+          <script type="application/ld+json">
+            {JSON.stringify(breadcrumbSchema)}
+          </script>
+        </>
+      )}
 
       <div className="bg-[#f4f5f8] py-4 border-b border-gray-200 mb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-gray-500 uppercase tracking-wider">
@@ -283,7 +367,8 @@ export default function ProductDetail() {
               <img
                 src={mainImage}
                 alt={
-                  productImages[selectedImageIndex]?.alt_text || product.name
+                  productImages[selectedImageIndex]?.alt_text ||
+                  `${product.name} - ${product.brand || product.category?.name || "Product"} - High Quality Image`
                 }
                 width="600"
                 height="600"
@@ -643,7 +728,6 @@ export default function ProductDetail() {
                     )}
 
                     {(() => {
-                      // SIM Type selection for phones
                       const currentVariantSimType =
                         selectedVariant?.sim_type || "";
                       const hasMultipleSimTypes =
@@ -737,7 +821,6 @@ export default function ProductDetail() {
                     })()}
 
                     {(() => {
-                      // RAM selection for products with multiple RAM options
                       const currentVariantRAM =
                         selectedVariant?.specifications?.RAM || "";
 
@@ -808,13 +891,11 @@ export default function ProductDetail() {
                     })()}
 
                     {(() => {
-                      // Check if the current selected variant has comma-separated connectivity types
                       const currentVariantConnectivity =
                         selectedVariant?.connectivity_type || "";
                       const hasMultipleInCurrent =
                         currentVariantConnectivity.includes(",");
 
-                      // Get all connectivity options from matching variants
                       const availableConnectivity = selectedVariant
                         ? product.variants
                             .filter((v) => {
@@ -831,7 +912,6 @@ export default function ProductDetail() {
                               );
                             })
                             .flatMap((v) => {
-                              // Split comma-separated connectivity types
                               if (v.connectivity_type.includes(",")) {
                                 return v.connectivity_type
                                   .split(",")
@@ -846,7 +926,6 @@ export default function ProductDetail() {
                         ...new Set(availableConnectivity),
                       ];
 
-                      // Show connectivity selection if there are multiple options OR if current variant has comma-separated types
                       return uniqueConnectivity.length > 1 ||
                         hasMultipleInCurrent ? (
                         <div className="mb-6">

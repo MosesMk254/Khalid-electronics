@@ -13,10 +13,26 @@ export function CartProvider({ children }) {
     return saved ? JSON.parse(saved) : [];
   });
   const [coupon, setCoupon] = useState(null);
+  const [shippingCity, setShippingCity] = useState(() => {
+    const saved = localStorage.getItem("khalid_shipping_city");
+    return saved || "nairobi";
+  });
+  const [customCityName, setCustomCityName] = useState(() => {
+    const saved = localStorage.getItem("khalid_custom_city");
+    return saved || "";
+  });
 
   useEffect(() => {
     localStorage.setItem("khalid_cart", JSON.stringify(cartItems));
   }, [cartItems]);
+
+  useEffect(() => {
+    localStorage.setItem("khalid_shipping_city", shippingCity);
+  }, [shippingCity]);
+
+  useEffect(() => {
+    localStorage.setItem("khalid_custom_city", customCityName);
+  }, [customCityName]);
 
   const cartTotal = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -134,6 +150,10 @@ export function CartProvider({ children }) {
         cartTotal,
         cartCount,
         coupon,
+        shippingCity,
+        setShippingCity,
+        customCityName,
+        setCustomCityName,
         addToCart,
         removeFromCart,
         updateQuantity,

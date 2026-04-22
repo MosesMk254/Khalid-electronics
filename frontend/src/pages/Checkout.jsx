@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import SEO from "../components/common/SEO";
 import CheckoutSummary from "../components/cart/CheckoutSummary";
 import CheckoutProgress from "../components/checkout/CheckoutProgress";
-import TrustSignals from "../components/common/TrustSignals";
 import DeliveryEstimate from "../components/common/DeliveryEstimate";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
@@ -16,7 +15,16 @@ import {
 } from "../utils/formValidation";
 
 export default function Checkout() {
-  const { cartItems, cartTotal, clearCart, coupon } = useCart();
+  const {
+    cartItems,
+    cartTotal,
+    clearCart,
+    coupon,
+    shippingCity,
+    setShippingCity,
+    customCityName,
+    setCustomCityName,
+  } = useCart();
   const { isAuthenticated, user } = useAuth();
   const { formatPrice } = useCurrency();
   const navigate = useNavigate();
@@ -45,21 +53,17 @@ export default function Checkout() {
     orderNotes: "",
   });
 
-  const [shippingOptions, setShippingOptions] = useState({
-    city: "nairobi",
-  });
-
   const shippingRates = {
-    nairobi: 500,
-    mombasa: 1000,
-    kisumu: 1000,
-    nakuru: 1000,
-    eldoret: 1000,
-    other: 1000,
+    nairobi: 300,
+    mombasa: 500,
+    kisumu: 500,
+    nakuru: 500,
+    eldoret: 500,
+    other: 500,
   };
 
   const subtotal = cartTotal - (coupon?.discount || 0);
-  const shippingCost = shippingRates[shippingOptions.city];
+  const shippingCost = shippingRates[shippingCity];
   const totalAmount = subtotal + shippingCost;
 
   useEffect(() => {
@@ -198,8 +202,7 @@ export default function Checkout() {
         customer_country: formData.country,
         total_amount: totalAmount,
         shipping_cost: shippingCost,
-        shipping_method:
-          shippingOptions.city === "nairobi" ? "Same day" : "1-2 days",
+        shipping_method: shippingCity === "nairobi" ? "Same day" : "1-2 days",
         checkout_method: "Online Order",
         coupon_code: coupon?.code || null,
         discount_amount: coupon?.discount || 0,
@@ -382,7 +385,32 @@ export default function Checkout() {
               </div>
             )}
 
-            <TrustSignals />
+            <div className="bg-white border-y border-gray-200 py-6 mb-8">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex flex-wrap items-center justify-center gap-6 mb-4">
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-green-600">✓</span>
+                    <span className="font-medium text-gray-900">
+                      Secure Checkout
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="text-purple-600">📞</span>
+                    <span className="font-medium text-gray-900">
+                      24/7 Support
+                    </span>
+                  </div>
+                </div>
+                <div className="text-center">
+                  <span className="text-sm text-gray-600 mr-3">We Accept:</span>
+                  <span className="inline-flex items-center gap-3 text-sm font-semibold">
+                    <span className="text-green-600">M-PESA</span>
+                    <span className="text-blue-600">PAYBILL</span>
+                    <span className="text-gray-900">CARD PAYMENT</span>
+                  </span>
+                </div>
+              </div>
+            </div>
 
             <div className="flex flex-col lg:flex-row gap-6 lg:gap-10">
               <div className="lg:w-7/12">
@@ -588,8 +616,8 @@ export default function Checkout() {
                               name="country"
                               value={formData.country}
                               onChange={handleInputChange}
-                              className="w-full border border-gray-300 p-3 text-sm bg-gray-50 focus:outline-none rounded"
-                              readOnly
+                              className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-accent-500 rounded"
+                              placeholder="Enter country"
                             />
                           </div>
                         </div>
@@ -630,7 +658,7 @@ export default function Checkout() {
                           onClick={() => handleStepChange(2)}
                           className="w-full bg-accent-500 text-white font-bold text-sm uppercase tracking-widest py-4 hover:bg-accent-600 transition-colors rounded"
                         >
-                          Continue to Shipping
+                          Next
                         </button>
                       </>
                     ) : (
@@ -675,13 +703,8 @@ export default function Checkout() {
                             Select City for Shipping
                           </label>
                           <select
-                            value={shippingOptions.city}
-                            onChange={(e) =>
-                              setShippingOptions((prev) => ({
-                                ...prev,
-                                city: e.target.value,
-                              }))
-                            }
+                            value={shippingCity}
+                            onChange={(e) => setShippingCity(e.target.value)}
                             className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded"
                           >
                             <option value="nairobi">Nairobi</option>
@@ -693,6 +716,23 @@ export default function Checkout() {
                           </select>
                         </div>
 
+                        {shippingCity === "other" && (
+                          <div className="mb-6">
+                            <label className="block text-sm font-bold text-gray-900 mb-2">
+                              Specify Your City
+                            </label>
+                            <input
+                              type="text"
+                              value={customCityName}
+                              onChange={(e) =>
+                                setCustomCityName(e.target.value)
+                              }
+                              placeholder="Enter your city name"
+                              className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded"
+                            />
+                          </div>
+                        )}
+
                         <div className="mb-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
                           <div className="flex justify-between items-center mb-3">
                             <span className="text-sm font-bold text-gray-900">
@@ -703,12 +743,8 @@ export default function Checkout() {
                             </span>
                           </div>
                           <DeliveryEstimate
-                            city={shippingOptions.city}
-                            deliveryType={
-                              shippingOptions.city === "nairobi"
-                                ? "standard"
-                                : "standard"
-                            }
+                            city={shippingCity}
+                            deliveryType="standard"
                           />
                         </div>
 
@@ -731,14 +767,16 @@ export default function Checkout() {
                       <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-sm">
                         <p className="font-medium text-gray-900">
                           Shipping to{" "}
-                          {shippingOptions.city.charAt(0).toUpperCase() +
-                            shippingOptions.city.slice(1)}
+                          {shippingCity === "other" && customCityName
+                            ? customCityName
+                            : shippingCity.charAt(0).toUpperCase() +
+                              shippingCity.slice(1)}
                         </p>
                         <p className="text-gray-600">
                           {formatPrice(shippingCost)}
                         </p>
                         <DeliveryEstimate
-                          city={shippingOptions.city}
+                          city={shippingCity}
                           deliveryType="standard"
                         />
                       </div>
@@ -788,12 +826,14 @@ export default function Checkout() {
                         </h4>
                         <p className="text-sm text-gray-600">
                           Shipping to{" "}
-                          {shippingOptions.city.charAt(0).toUpperCase() +
-                            shippingOptions.city.slice(1)}{" "}
+                          {shippingCity === "other" && customCityName
+                            ? customCityName
+                            : shippingCity.charAt(0).toUpperCase() +
+                              shippingCity.slice(1)}{" "}
                           - {formatPrice(shippingCost)}
                         </p>
                         <DeliveryEstimate
-                          city={shippingOptions.city}
+                          city={shippingCity}
                           deliveryType="standard"
                         />
                       </div>
