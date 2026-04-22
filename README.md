@@ -46,7 +46,10 @@ A modern, full-stack e-commerce platform built with React (Frontend) and Flask (
 - **Product Reviews**: Rate and review products with star ratings
 - **Newsletter Subscription**: Subscribe to receive updates and exclusive offers
 - **Responsive Design**: Mobile-first design that works on all devices
-- **SEO Optimized**: Meta tags, JSON-LD schema, and Open Graph support
+- **SEO Optimized**: Advanced SEO with product schema, breadcrumbs, automated sitemap, and robots.txt
+- **Automated Sitemap**: Dynamic XML sitemap generation submitted to Google Search Console
+- **Shipping Calculator**: Real-time shipping cost calculation with custom city input
+- **Streamlined Checkout**: Clean checkout flow with location sync between cart and checkout
 
 ### 👨‍💼 Admin Features
 
@@ -427,6 +430,86 @@ The database comes pre-seeded with:
 
 ---
 
+## 🔍 SEO & Search Engine Optimization
+
+### Product Schema (JSON-LD)
+
+- **Product Information**: Name, description, brand, SKU
+- **Pricing**: Current price, discount price, currency (KES)
+- **Availability**: In stock, out of stock, limited stock
+- **Reviews**: Aggregate ratings and individual reviews
+- **Shipping Details**: Delivery times and shipping costs
+- **Return Policy**: Merchant return policy information
+
+### Breadcrumb Navigation
+
+- Structured breadcrumb schema for all product pages
+- Improves search result display
+- Helps Google understand site hierarchy
+
+### Automated Sitemap
+
+- **Dynamic Generation**: Automatically includes all products and categories
+- **Real-time Updates**: Reflects changes immediately
+- **Google Search Console**: Submitted for automatic indexing
+- **URL**: `https://khalidelectronics.co.ke/api/sitemap.xml`
+
+### Image Optimization
+
+- Descriptive alt text on all product images
+- Proper width and height attributes to prevent layout shifts
+- Optimized for Google Image Search
+
+### Core Web Vitals
+
+- Tailwind CSS purging for minimal bundle size
+- Code splitting and lazy loading
+- Image dimensions to prevent CLS (Cumulative Layout Shift)
+- Gzip and Brotli compression enabled
+
+### robots.txt
+
+```txt
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /api/
+
+Sitemap: https://khalidelectronics.co.ke/api/sitemap.xml
+```
+
+---
+
+## 🚚 Shipping & Checkout
+
+### Shipping Calculator
+
+- **Real-time Cost Calculation**: Based on selected city
+- **Pricing**: Nairobi (KES 300), Other Cities (KES 500)
+- **Custom City Input**: Type any city name for "Other Cities"
+- **Location Sync**: Selected location syncs between Cart and Checkout
+- **Delivery Estimates**: Same-day for Nairobi, 1-2 days for others
+
+### Checkout Flow
+
+- **Step 1**: Contact Information with editable country field
+- **Step 2**: Shipping Method with city selection and custom input
+- **Step 3**: Order Review and payment
+- **Trust Badges**: Secure Checkout and 24/7 Support
+- **Payment Methods**: M-PESA, PAYBILL, CARD PAYMENT
+- **Clean UI**: Streamlined design without unnecessary elements
+
+### Shipping Features
+
+- Location persistence via localStorage
+- Automatic shipping cost calculation
+- Custom city name display in order summary
+- Delivery time estimates based on location
+
+---
+
 ## 🌐 Deployment
 
 ### Quick Deployment Guide
@@ -455,6 +538,9 @@ For detailed deployment instructions, see:
 - [ ] Build production bundle (`npm run build`)
 - [ ] Upload build files to public_html
 - [ ] Configure .htaccess for React Router
+- [ ] Upload robots.txt to website root
+- [ ] Verify sitemap is accessible at /api/sitemap.xml
+- [ ] Submit sitemap to Google Search Console
 - [ ] Test all functionality
 
 **Post-Deployment:**
@@ -556,6 +642,12 @@ npm install
 - [x] Admin category management UI
 - [x] Admin brand management UI
 - [x] Admin blog management UI
+- [x] Advanced SEO optimization (product schema, breadcrumbs, sitemap)
+- [x] Google Search Console integration
+- [x] Automated XML sitemap generation
+- [x] Shipping calculator with custom city input
+- [x] Cart to checkout shipping location sync
+- [x] Optimized checkout flow with trust badges
 
 ### Planned 📋
 
@@ -676,4 +768,4 @@ For support, email: admin@khalidelectronics.co.ke
 
 ---
 
-**Last Updated**: March 10, 2026
+**Last Updated**: April 22, 2026
