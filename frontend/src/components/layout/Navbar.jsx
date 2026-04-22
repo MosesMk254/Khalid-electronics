@@ -4,6 +4,7 @@ import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCurrency } from "../../context/CurrencyContext";
 import { useAuth } from "../../context/AuthContext";
+import { useDebounce } from "../../hooks/useDebounce";
 import api from "../../services/api";
 import MobileNav from "./MobileNav";
 import CategorySidebar from "../home/CategorySidebar";

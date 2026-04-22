@@ -18,6 +18,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
+import { ProductsProvider } from "./context/ProductsContext";
 
 import App from "./App.jsx";
 import "./index.css";
@@ -31,13 +32,15 @@ createRoot(document.getElementById("root")).render(
       <HelmetProvider>
         <BrowserRouter>
           <AuthProvider>
-            <WishlistProvider>
-              <CurrencyProvider>
-                <CartProvider>
-                  <App />
-                </CartProvider>
-              </CurrencyProvider>
-            </WishlistProvider>
+            <ProductsProvider>
+              <WishlistProvider>
+                <CurrencyProvider>
+                  <CartProvider>
+                    <App />
+                  </CartProvider>
+                </CurrencyProvider>
+              </WishlistProvider>
+            </ProductsProvider>
           </AuthProvider>
         </BrowserRouter>
       </HelmetProvider>

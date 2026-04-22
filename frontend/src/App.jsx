@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import Layout from "./components/layout/Layout";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import { ProductsProvider } from "./context/ProductsContext";
 
 // Lazy load all pages for better performance
 const Home = lazy(() => import("./pages/Home"));

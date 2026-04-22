@@ -1,8 +1,10 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/product/ProductCard";
+import ProductGrid from "../components/product/ProductGrid";
 import { Link } from "react-router-dom";
+import { useProducts } from "../context/ProductsContext";
 import api from "../services/api";
 
 const PRODUCTS_PER_PAGE = 12;
@@ -15,40 +17,16 @@ export default function Shop() {
   const [showInStock, setShowInStock] = useState(false);
   const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
-  const [products, setProducts] = useState([]);
-  const [allCategories, setAllCategories] = useState([]);
+  const { products, categories: allCategories, loading, error } = useProducts();
   const [topLevelCategories, setTopLevelCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const searchTimeoutRef = useRef(null);
 
   useEffect(() => {
-    fetchProducts();
-    fetchCategories();
-  }, []);
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get("/products");
-      setProducts(Array.isArray(response.data) ? response.data : []);
-    } catch (err) {
-      setError("Failed to load products");
-    } finally {
-      setLoading(false);
+    if (allCategories.length > 0) {
+      setTopLevelCategories(allCategories.filter((cat) => !cat.parent_id));
     }
-  };
-
-  const fetchCategories = async () => {
-    try {
-      const response = await api.get("/categories");
-      const data = Array.isArray(response.data) ? response.data : [];
-      setAllCategories(data);
-      setTopLevelCategories(data.filter((cat) => !cat.parent_id));
-    } catch (err) {
-      setTopLevelCategories([]);
-    }
-  };
+  }, [allCategories]);
 
   useEffect(() => {
     const categoryParam = searchParams.get("category");
@@ -126,8 +104,10 @@ export default function Shop() {
   };
 
   const filteredProducts = useMemo(() => {
-    let filtered = [...products];
-    const searchQuery = searchParams.get("q")?.toLowerCase() || "";
+    if (products.length === 0) return [];
+
+    let filtered = products;
+    const searchQuery = searchParams.get("q")?.toLowerCase().trim() || "";
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
@@ -135,53 +115,58 @@ export default function Shop() {
       filtered = filtered.filter(
         (p) =>
           p.name.toLowerCase().includes(searchQuery) ||
-          p.brand?.toLowerCase().includes(searchQuery),
+          p.brand?.toLowerCase().includes(searchQuery) ||
+          p.description?.toLowerCase().includes(searchQuery),
       );
     }
 
     if (selectedCategories.length > 0) {
-      const selectedCategoryObjects = selectedCategories.map((name) =>
-        allCategories.find((c) => c.name === name),
-      );
+      const categoryMap = new Map(allCategories.map((c) => [c.name, c]));
+      const selectedCategoryObjects = selectedCategories
+        .map((name) => categoryMap.get(name))
+        .filter(Boolean);
+
       const selectedSubs = selectedCategoryObjects.filter(
-        (c) => c && c.parent_id !== null,
+        (c) => c.parent_id !== null,
       );
       const selectedParents = selectedCategoryObjects.filter(
-        (c) => c && c.parent_id === null,
+        (c) => c.parent_id === null,
       );
 
-      filtered = filtered.filter((product) => {
-        const productCatId = product.category_id || product.category?.id;
-        if (selectedSubs.length > 0)
-          return selectedSubs.some((sub) => sub.id === productCatId);
-        if (selectedParents.length > 0) {
-          return selectedParents.some((parent) => {
-            const childIds = allCategories
-              .filter((c) => c.parent_id === parent.id)
-              .map((c) => c.id);
-            return (
-              productCatId === parent.id || childIds.includes(productCatId)
-            );
-          });
-        }
-        return true;
-      });
+      if (selectedSubs.length > 0 || selectedParents.length > 0) {
+        const validCategoryIds = new Set();
+
+        selectedSubs.forEach((sub) => validCategoryIds.add(sub.id));
+        selectedParents.forEach((parent) => {
+          validCategoryIds.add(parent.id);
+          allCategories
+            .filter((c) => c.parent_id === parent.id)
+            .forEach((child) => validCategoryIds.add(child.id));
+        });
+
+        filtered = filtered.filter((product) => {
+          const productCatId = product.category_id || product.category?.id;
+          return validCategoryIds.has(productCatId);
+        });
+      }
     }
 
-    if (selectedBadge === "newArrivals") {
-      filtered = filtered.filter(
-        (p) =>
-          (p.badges && p.badges.includes("new")) ||
-          new Date(p.created_at) >= thirtyDaysAgo,
-      );
-    } else if (selectedBadge === "bestSelling") {
-      filtered = filtered.filter(
-        (p) => p.badges && p.badges.includes("bestseller"),
-      );
-    } else if (selectedBadge === "topRated") {
-      filtered = filtered.filter(
-        (p) => p.badges && p.badges.includes("toprated"),
-      );
+    if (selectedBadge) {
+      if (selectedBadge === "newArrivals") {
+        filtered = filtered.filter(
+          (p) =>
+            (p.badges && p.badges.includes("new")) ||
+            new Date(p.created_at) >= thirtyDaysAgo,
+        );
+      } else if (selectedBadge === "bestSelling") {
+        filtered = filtered.filter(
+          (p) => p.badges && p.badges.includes("bestseller"),
+        );
+      } else if (selectedBadge === "topRated") {
+        filtered = filtered.filter(
+          (p) => p.badges && p.badges.includes("toprated"),
+        );
+      }
     }
 
     if (showInStock) {
@@ -190,26 +175,31 @@ export default function Shop() {
       );
     }
 
-    filtered = filtered.filter((p) => {
-      const price = parseFloat(p.min_price || p.price || 0);
-      return price >= priceRange[0] && price <= priceRange[1];
-    });
+    const [minPrice, maxPrice] = priceRange;
+    if (minPrice > 0 || maxPrice < 500000) {
+      filtered = filtered.filter((p) => {
+        const price = parseFloat(p.min_price || p.price || 0);
+        return price >= minPrice && price <= maxPrice;
+      });
+    }
 
-    return filtered.sort((a, b) => {
-      if (sortBy === "price-low")
-        return (
-          parseFloat(a.price || a.min_price) -
-          parseFloat(b.price || b.min_price)
-        );
-      if (sortBy === "price-high")
-        return (
-          parseFloat(b.price || b.min_price) -
-          parseFloat(a.price || a.min_price)
-        );
-      if (sortBy === "newest")
-        return new Date(b.created_at) - new Date(a.created_at);
-      return 0;
-    });
+    if (sortBy === "price-low") {
+      filtered.sort(
+        (a, b) =>
+          parseFloat(a.price || a.min_price || 0) -
+          parseFloat(b.price || b.min_price || 0),
+      );
+    } else if (sortBy === "price-high") {
+      filtered.sort(
+        (a, b) =>
+          parseFloat(b.price || b.min_price || 0) -
+          parseFloat(a.price || a.min_price || 0),
+      );
+    } else if (sortBy === "newest") {
+      filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+
+    return filtered;
   }, [
     products,
     searchParams,
@@ -407,17 +397,7 @@ export default function Shop() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-              {currentProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-
-            {filteredProducts.length === 0 && (
-              <div className="col-span-full text-center py-12 text-gray-700">
-                No products found matching your filters.
-              </div>
-            )}
+            <ProductGrid products={currentProducts} loading={loading} />
 
             {filteredProducts.length > 0 && totalPages > 1 && (
               <div className="mt-8 flex justify-center">
@@ -427,7 +407,6 @@ export default function Shop() {
                     const maxVisiblePages = 5;
 
                     if (totalPages <= maxVisiblePages + 2) {
-                      // Show all pages if total is small
                       for (let i = 1; i <= totalPages; i++) {
                         pages.push(
                           <button
@@ -447,7 +426,6 @@ export default function Shop() {
                         );
                       }
                     } else {
-                      // Show first page
                       pages.push(
                         <button
                           key={1}
@@ -463,7 +441,6 @@ export default function Shop() {
                         </button>,
                       );
 
-                      // Show ellipsis if current page is far from start
                       if (currentPage > 3) {
                         pages.push(
                           <span
@@ -475,7 +452,6 @@ export default function Shop() {
                         );
                       }
 
-                      // Show pages around current page
                       const startPage = Math.max(2, currentPage - 1);
                       const endPage = Math.min(totalPages - 1, currentPage + 1);
 
@@ -498,7 +474,6 @@ export default function Shop() {
                         );
                       }
 
-                      // Show ellipsis if current page is far from end
                       if (currentPage < totalPages - 2) {
                         pages.push(
                           <span
@@ -510,7 +485,6 @@ export default function Shop() {
                         );
                       }
 
-                      // Show last page
                       pages.push(
                         <button
                           key={totalPages}

@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCurrency } from "../../context/CurrencyContext";
+import LazyImage from "../common/LazyImage";
 import QuickView from "./QuickView";
 
-function ProductCard({ product }) {
+const ProductCard = memo(({ product }) => {
   const [showQuickView, setShowQuickView] = useState(false);
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
@@ -120,18 +121,18 @@ function ProductCard({ product }) {
             </button>
           </div>
 
-          <Link to={`/product/${slug}`} className="block h-full">
-            <img
+          <Link to={`/product/${slug}`} className="block h-full p-4">
+            <LazyImage
               src={
                 product?.images?.[0]?.image_url ||
                 product?.image ||
                 "/placeholder.png"
               }
               alt={product.name}
-              loading="lazy"
               width="300"
               height="300"
-              className="w-full h-full object-contain p-4 transition-transform duration-300 group-hover:scale-105"
+              className="transition-transform duration-300 group-hover:scale-105"
+              objectFit="contain"
             />
           </Link>
         </div>
@@ -178,11 +179,8 @@ function ProductCard({ product }) {
       )}
     </>
   );
-}
-
-export default memo(ProductCard, (prevProps, nextProps) => {
-  return (
-    prevProps.product.id === nextProps.product.id &&
-    prevProps.product.stock === nextProps.product.stock
-  );
 });
+
+ProductCard.displayName = "ProductCard";
+
+export default ProductCard;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, memo } from "react";
+import React, { useState, useEffect, useMemo, memo, useCallback } from "react";
 import CategorySidebar from "../components/home/CategorySidebar";
 import HeroSlider from "../components/home/HeroBanner";
 import PolicyRow from "../components/home/PolicyRow";
@@ -8,6 +8,7 @@ import RecentlyViewed from "../components/home/RecentlyViewed";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import CategorySection from "../components/home/CategorySection";
+import { useProducts } from "../context/ProductsContext";
 import api from "../services/api";
 
 function Home() {
@@ -17,36 +18,15 @@ function Home() {
   const [phoneBrandFilter, setPhoneBrandFilter] = useState(null);
   const [laptopBrandFilter, setLaptopBrandFilter] = useState(null);
   const [tabletBrandFilter, setTabletBrandFilter] = useState(null);
-  const [products, setProducts] = useState([]);
+  const { products, categories, loading, error } = useProducts();
   const [brands, setBrands] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [blogs, setBlogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchProducts();
-    fetchBrands();
-    fetchCategories();
-    fetchBlogs();
+    Promise.all([fetchBrands(), fetchBlogs()]);
   }, []);
 
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get("/products");
-      const data = response.data;
-      setProducts(Array.isArray(data) ? data : []);
-      setError(null);
-    } catch (err) {
-      setError("Failed to load products");
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchBrands = async () => {
+  const fetchBrands = useCallback(async () => {
     try {
       const response = await api.get("/brands");
       const data = response.data;
@@ -54,20 +34,9 @@ function Home() {
     } catch (err) {
       setBrands([]);
     }
-  };
+  }, []);
 
-  const fetchCategories = async () => {
-    try {
-      const response = await api.get("/categories");
-      const data = response.data;
-      const categoriesData = data.categories || data || [];
-      setCategories(Array.isArray(categoriesData) ? categoriesData : []);
-    } catch (err) {
-      setCategories([]);
-    }
-  };
-
-  const fetchBlogs = async () => {
+  const fetchBlogs = useCallback(async () => {
     try {
       const response = await api.get("/blogs");
       const data = response.data;
@@ -75,67 +44,91 @@ function Home() {
     } catch (err) {
       setBlogs([]);
     }
-  };
+  }, []);
 
-  const getBrandsByCategory = (categoryName) => {
-    const category = categories.find((c) => {
-      const catName = c.name.toLowerCase();
-      const searchName = categoryName.toLowerCase();
-      return catName.includes(searchName) || searchName.includes(catName);
-    });
-
-    if (!category) return [];
-
-    return brands.filter((brand) => brand.category_id === category.id);
-  };
-
-  const getFilteredProducts = (categoryName, filter, brandFilter = null) => {
-    let filteredProducts = products.filter((p) => {
-      const productCategory = p.category?.name || "";
-      return productCategory.toLowerCase().includes(categoryName.toLowerCase());
-    });
-
-    if (brandFilter) {
-      filteredProducts = filteredProducts.filter((p) => {
-        const name = p.name?.toLowerCase() || "";
-        const filterLower = brandFilter.toLowerCase();
-        return name.includes(filterLower);
+  const getBrandsByCategory = useCallback(
+    (categoryName) => {
+      const searchNameLower = categoryName.toLowerCase();
+      const category = categories.find((c) => {
+        const catName = c.name.toLowerCase();
+        return (
+          catName.includes(searchNameLower) || searchNameLower.includes(catName)
+        );
       });
-    }
 
-    return filteredProducts.slice(0, 8);
-  };
+      if (!category) return [];
 
-  const phones = getFilteredProducts(
-    "Smartphone",
-    phoneFilter,
-    phoneBrandFilter,
-  );
-  const laptops = getFilteredProducts(
-    "Computer & Laptop",
-    laptopFilter,
-    laptopBrandFilter,
-  );
-  const tablets = getFilteredProducts(
-    "Tablet",
-    tabletFilterState,
-    tabletBrandFilter,
+      return brands.filter((brand) => brand.category_id === category.id);
+    },
+    [categories, brands],
   );
 
-  const discountedProducts = products
-    .filter(
-      (product) =>
-        product.discount_price && product.discount_price < product.price,
-    )
-    .slice(0, 8);
+  const getFilteredProducts = useCallback(
+    (categoryName, filter, brandFilter = null) => {
+      const categoryLower = categoryName.toLowerCase();
+      const brandLower = brandFilter?.toLowerCase();
 
-  const isValidMainCategory = (cat) => {
-    if (cat.parent_id) return false;
-    if (cat.products_count > 0) return true;
-    return categories.some(
-      (sub) => sub.parent_id === cat.id && sub.products_count > 0,
-    );
-  };
+      let filtered = products;
+
+      filtered = filtered.filter((p) => {
+        const productCategory = p.category?.name || "";
+        return productCategory.toLowerCase().includes(categoryLower);
+      });
+
+      if (brandLower) {
+        filtered = filtered.filter((p) => {
+          const name = p.name?.toLowerCase() || "";
+          return name.includes(brandLower);
+        });
+      }
+
+      return filtered.slice(0, 8);
+    },
+    [products],
+  );
+
+  const phones = useMemo(
+    () => getFilteredProducts("Smartphone", phoneFilter, phoneBrandFilter),
+    [getFilteredProducts, phoneFilter, phoneBrandFilter],
+  );
+
+  const laptops = useMemo(
+    () =>
+      getFilteredProducts("Computer & Laptop", laptopFilter, laptopBrandFilter),
+    [getFilteredProducts, laptopFilter, laptopBrandFilter],
+  );
+
+  const tablets = useMemo(
+    () => getFilteredProducts("Tablet", tabletFilterState, tabletBrandFilter),
+    [getFilteredProducts, tabletFilterState, tabletBrandFilter],
+  );
+
+  const discountedProducts = useMemo(
+    () =>
+      products
+        .filter(
+          (product) =>
+            product.discount_price && product.discount_price < product.price,
+        )
+        .slice(0, 8),
+    [products],
+  );
+
+  const isValidMainCategory = useCallback(
+    (cat) => {
+      if (cat.parent_id) return false;
+      if (cat.products_count > 0) return true;
+      return categories.some(
+        (sub) => sub.parent_id === cat.id && sub.products_count > 0,
+      );
+    },
+    [categories],
+  );
+
+  const validCategories = useMemo(
+    () => categories.filter((cat) => isValidMainCategory(cat)),
+    [categories, isValidMainCategory],
+  );
 
   if (loading) {
     return (
@@ -245,8 +238,7 @@ function Home() {
         </section>
       )}
 
-      {categories
-        .filter((cat) => isValidMainCategory(cat))
+      {validCategories
         .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
         .map((category) => (
           <CategorySection
@@ -258,7 +250,7 @@ function Home() {
           />
         ))}
 
-      {categories.filter((cat) => isValidMainCategory(cat)).length === 0 && (
+      {validCategories.length === 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-200 text-center text-gray-500">
           No categories available yet. Add products from the admin panel.
         </section>
