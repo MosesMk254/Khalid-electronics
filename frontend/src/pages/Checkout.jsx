@@ -47,7 +47,6 @@ export default function Checkout() {
     email: "",
     phone: "",
     address: "",
-    apartment: "",
     city: "Nairobi",
     country: "Kenya",
     orderNotes: "",
@@ -108,13 +107,16 @@ export default function Checkout() {
     const firstName = nameParts[0] || "";
     const lastName = nameParts.slice(1).join(" ") || "";
 
+    const fullAddress = address.address_line2
+      ? `${address.address_line1}, ${address.address_line2}`
+      : address.address_line1;
+
     setFormData({
       firstName,
       lastName,
       email: user?.email || "",
       phone: address.phone,
-      address: address.address_line1,
-      apartment: address.address_line2 || "",
+      address: fullAddress,
       city: address.city,
       country: address.country,
       orderNotes: "",
@@ -138,7 +140,6 @@ export default function Checkout() {
         email: user?.email || "",
         phone: user?.phone || "",
         address: "",
-        apartment: "",
         city: "Nairobi",
         country: "Kenya",
         orderNotes: "",
@@ -189,15 +190,11 @@ export default function Checkout() {
     setError(null);
 
     try {
-      const fullAddress = formData.apartment
-        ? `${formData.address}, ${formData.apartment}`
-        : formData.address;
-
       const orderData = {
         customer_name: `${formData.firstName} ${formData.lastName}`,
         customer_email: formData.email,
         customer_contact: formData.phone,
-        customer_address: fullAddress,
+        customer_address: formData.address,
         customer_city: formData.city,
         customer_country: formData.country,
         total_amount: totalAmount,
@@ -553,8 +550,7 @@ export default function Checkout() {
 
                         <div className="mb-6">
                           <label className="block text-sm font-bold text-gray-900 mb-2">
-                            Street address{" "}
-                            <span className="text-red-500">*</span>
+                            Address <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="text"
@@ -565,22 +561,14 @@ export default function Checkout() {
                               validationErrors.address
                                 ? "border-red-500"
                                 : "border-gray-300"
-                            } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded mb-3`}
-                            placeholder="House number and street name"
+                            } p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded`}
+                            placeholder="Enter your delivery address"
                           />
                           {validationErrors.address && (
-                            <p className="text-red-500 text-xs mt-1 mb-3">
+                            <p className="text-red-500 text-xs mt-1">
                               {validationErrors.address}
                             </p>
                           )}
-                          <input
-                            type="text"
-                            name="apartment"
-                            value={formData.apartment}
-                            onChange={handleInputChange}
-                            className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 rounded"
-                            placeholder="Apartment, suite, unit, etc. (optional)"
-                          />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
@@ -668,10 +656,7 @@ export default function Checkout() {
                         </p>
                         <p className="text-gray-600">{formData.email}</p>
                         <p className="text-gray-600">{formData.phone}</p>
-                        <p className="text-gray-600">
-                          {formData.address}
-                          {formData.apartment && `, ${formData.apartment}`}
-                        </p>
+                        <p className="text-gray-600">{formData.address}</p>
                         <p className="text-gray-600">
                           {formData.city}, {formData.country}
                         </p>

@@ -1,0 +1,13 @@
+SECRET_KEY=khalid_electronics_secure_session_key_2026
+JWT_SECRET_KEY=khalid_electronics_jwt_access_key_2026
+DATABASE_URL=mysql+pymysql://ouobwzsi_ouobwzsi:Y2h2jFFdKhB7WDqy@localhost/ouobwzsi_khalid-electronics-db
+FLASK_APP=app.py
+FLASK_ENV=production
+
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USE_TLS=True
+MAIL_USERNAME=khalidelectronics2020@gmail.com
+MAIL_PASSWORD=jnxp bopm mpkx pjjp
+MAIL_DEFAULT_SENDER=khalidelectronics2020@gmail.com
+ADMIN_EMAIL=khalidelectronics2020@gmail.com

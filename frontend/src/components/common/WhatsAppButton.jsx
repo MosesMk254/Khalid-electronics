@@ -23,9 +23,6 @@ export default function WhatsAppButton() {
           className="fixed bottom-20 right-6 z-[999] bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-full p-4 shadow-2xl transition-all duration-300 hover:scale-110 flex items-center justify-center group"
           aria-label="Chat with us on WhatsApp"
         >
-          <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-75"></span>
-          <span className="absolute inset-0 rounded-full bg-[#25D366] animate-pulse"></span>
-
           <svg
             className="w-7 h-7 relative z-10"
             fill="currentColor"

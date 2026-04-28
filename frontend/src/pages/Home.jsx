@@ -22,10 +22,6 @@ function Home() {
   const [brands, setBrands] = useState([]);
   const [blogs, setBlogs] = useState([]);
 
-  useEffect(() => {
-    Promise.all([fetchBrands(), fetchBlogs()]);
-  }, []);
-
   const fetchBrands = useCallback(async () => {
     try {
       const response = await api.get("/brands");
@@ -45,6 +41,11 @@ function Home() {
       setBlogs([]);
     }
   }, []);
+
+  useEffect(() => {
+    fetchBrands();
+    fetchBlogs();
+  }, [fetchBrands, fetchBlogs]);
 
   const getBrandsByCategory = useCallback(
     (categoryName) => {
@@ -147,7 +148,7 @@ function Home() {
         <div className="text-center">
           <p className="text-red-600 mb-4">{error}</p>
           <button
-            onClick={fetchProducts}
+            onClick={() => window.location.reload()}
             className="bg-gray-900 text-white px-6 py-2 rounded hover:bg-accent-500"
           >
             Retry

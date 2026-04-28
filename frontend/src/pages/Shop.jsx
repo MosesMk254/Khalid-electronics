@@ -47,16 +47,22 @@ export default function Shop() {
 
   const visibleCategories = useMemo(() => {
     const categoriesToDisplay = [...topLevelCategories];
-    selectedCategories.forEach((selectedName) => {
-      const parent = allCategories.find((p) => p.name === selectedName);
-      if (parent && !parent.parent_id) {
-        const children = allCategories.filter(
-          (cat) => cat.parent_id === parent.id,
-        );
+
+    topLevelCategories.forEach((parent) => {
+      const children = allCategories.filter(
+        (cat) => cat.parent_id === parent.id,
+      );
+
+      const shouldShowChildren =
+        selectedCategories.includes(parent.name) ||
+        children.some((child) => selectedCategories.includes(child.name));
+
+      if (shouldShowChildren) {
         categoriesToDisplay.push(...children);
       }
     });
-    return Array.from(new Set(categoriesToDisplay));
+
+    return categoriesToDisplay;
   }, [selectedCategories, topLevelCategories, allCategories]);
 
   const clearSearchQuery = () => {
@@ -137,11 +143,19 @@ export default function Shop() {
         const validCategoryIds = new Set();
 
         selectedSubs.forEach((sub) => validCategoryIds.add(sub.id));
+
         selectedParents.forEach((parent) => {
-          validCategoryIds.add(parent.id);
-          allCategories
-            .filter((c) => c.parent_id === parent.id)
-            .forEach((child) => validCategoryIds.add(child.id));
+          const parentChildren = allCategories.filter(
+            (c) => c.parent_id === parent.id,
+          );
+          const hasSelectedChildren = parentChildren.some((child) =>
+            selectedSubs.some((sub) => sub.id === child.id),
+          );
+
+          if (!hasSelectedChildren) {
+            validCategoryIds.add(parent.id);
+            parentChildren.forEach((child) => validCategoryIds.add(child.id));
+          }
         });
 
         filtered = filtered.filter((product) => {

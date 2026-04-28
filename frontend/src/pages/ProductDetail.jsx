@@ -191,94 +191,27 @@ export default function ProductDetail() {
   const displayPrice = hasDiscount ? product.discount_price : product.price;
   const relatedProducts = product.related_products || [];
 
-  const productSchema = {
+  // Use backend-generated schema for consistency and accuracy
+  const productSchema = product.json_ld_schema || {
     "@context": "https://schema.org/",
     "@type": "Product",
     name: product.name,
-    image: mainImage,
     description:
       product.short_description || product.long_description || product.name,
-    sku: product.sku || product.id.toString(),
-    brand: {
-      "@type": "Brand",
-      name: product.brand || product.subcategory || "Khalid Electronics",
-    },
+    image: [mainImage],
+    sku: product.id?.toString(),
     offers: {
       "@type": "Offer",
-      url: `https://www.khalidelectronics.co.ke/product/${product.slug}`,
+      url: `https://khalidelectronics.co.ke/product/${product.slug}`,
       priceCurrency: "KES",
-      price: displayPrice?.toString() || product.price?.toString() || "0",
+      price: product.min_price?.toString() || "0",
       availability:
-        product.stock_quantity > 0
+        product.total_stock > 0
           ? "https://schema.org/InStock"
           : "https://schema.org/OutOfStock",
-      seller: {
-        "@type": "Organization",
-        name: "Khalid Electronics",
-      },
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingRate: {
-          "@type": "MonetaryAmount",
-          value: "0",
-          currency: "KES",
-        },
-        shippingDestination: {
-          "@type": "DefinedRegion",
-          addressCountry: "KE",
-        },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: {
-            "@type": "QuantitativeValue",
-            minValue: 0,
-            maxValue: 1,
-            unitCode: "DAY",
-          },
-          transitTime: {
-            "@type": "QuantitativeValue",
-            minValue: 1,
-            maxValue: 3,
-            unitCode: "DAY",
-          },
-        },
-      },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "KE",
-        returnPolicyCategory:
-          "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 7,
-        returnMethod: "https://schema.org/ReturnByMail",
-        returnFees: "https://schema.org/FreeReturn",
-      },
+      itemCondition: "https://schema.org/NewCondition",
     },
   };
-
-  const reviewCount = reviews?.length || product.reviews?.length || 0;
-  if (reviewCount > 0) {
-    productSchema.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: product.rating || 5,
-      reviewCount: reviewCount,
-    };
-  }
-
-  if (reviews && reviews.length > 0) {
-    productSchema.review = reviews.slice(0, 5).map((review) => ({
-      "@type": "Review",
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: review.rating || 5,
-        bestRating: 5,
-      },
-      author: {
-        "@type": "Person",
-        name: review.customer_name || "Anonymous",
-      },
-      reviewBody: review.comment || "",
-    }));
-  }
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
