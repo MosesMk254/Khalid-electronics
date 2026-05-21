@@ -1,15 +1,32 @@
-import React, { useState, useEffect, useMemo, memo, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  memo,
+  useCallback,
+  lazy,
+  Suspense,
+} from "react";
 import CategorySidebar from "../components/home/CategorySidebar";
 import HeroSlider from "../components/home/HeroBanner";
 import PolicyRow from "../components/home/PolicyRow";
-import PromoBanners from "../components/home/PromoBanners";
 import ProductCard from "../components/product/ProductCard";
-import RecentlyViewed from "../components/home/RecentlyViewed";
+import CategorySection from "../components/home/CategorySection";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import CategorySection from "../components/home/CategorySection";
 import { useProducts } from "../context/ProductsContext";
+import {
+  ProductCardSkeleton,
+  CategorySectionSkeleton,
+} from "../components/common/SkeletonLoader";
 import api from "../services/api";
+import {
+  getCachedData,
+  setCachedData,
+  deduplicateRequest,
+} from "../utils/apiCache";
+
+const RecentlyViewed = lazy(() => import("../components/home/RecentlyViewed"));
 
 function Home() {
   const [phoneFilter, setPhoneFilter] = useState("bestSelling");
@@ -19,33 +36,63 @@ function Home() {
   const [laptopBrandFilter, setLaptopBrandFilter] = useState(null);
   const [tabletBrandFilter, setTabletBrandFilter] = useState(null);
   const { products, categories, loading, error } = useProducts();
-  const [brands, setBrands] = useState([]);
-  const [blogs, setBlogs] = useState([]);
+  const [brands, setBrands] = useState(() => getCachedData("brands") || []);
+  const [blogs, setBlogs] = useState(() => getCachedData("blogs") || []);
+  const [productsLoading, setProductsLoading] = useState(products.length === 0);
 
   const fetchBrands = useCallback(async () => {
-    try {
-      const response = await api.get("/brands");
-      const data = response.data;
-      setBrands(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setBrands([]);
-    }
+    return deduplicateRequest("brands", async () => {
+      try {
+        const response = await api.get("/brands");
+        const data = response.data;
+        const brandsData = Array.isArray(data) ? data : [];
+        setBrands(brandsData);
+        setCachedData("brands", brandsData);
+        return brandsData;
+      } catch (err) {
+        const cached = getCachedData("brands");
+        if (cached) {
+          setBrands(cached);
+          return cached;
+        }
+        setBrands([]);
+        return [];
+      }
+    });
   }, []);
 
   const fetchBlogs = useCallback(async () => {
-    try {
-      const response = await api.get("/blogs");
-      const data = response.data;
-      setBlogs(Array.isArray(data) ? data : []);
-    } catch (err) {
-      setBlogs([]);
+    return deduplicateRequest("blogs", async () => {
+      try {
+        const response = await api.get("/blogs");
+        const data = response.data;
+        const blogsData = Array.isArray(data) ? data : [];
+        setBlogs(blogsData);
+        setCachedData("blogs", blogsData);
+        return blogsData;
+      } catch (err) {
+        const cached = getCachedData("blogs");
+        if (cached) {
+          setBlogs(cached);
+          return cached;
+        }
+        setBlogs([]);
+        return [];
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (brands.length === 0 || blogs.length === 0) {
+      Promise.all([fetchBrands(), fetchBlogs()]);
     }
   }, []);
 
   useEffect(() => {
-    fetchBrands();
-    fetchBlogs();
-  }, [fetchBrands, fetchBlogs]);
+    if (products.length > 0) {
+      setProductsLoading(false);
+    }
+  }, [products]);
 
   const getBrandsByCategory = useCallback(
     (categoryName) => {
@@ -104,16 +151,21 @@ function Home() {
     [getFilteredProducts, tabletFilterState, tabletBrandFilter],
   );
 
-  const discountedProducts = useMemo(
-    () =>
-      products
-        .filter(
-          (product) =>
-            product.discount_price && product.discount_price < product.price,
-        )
-        .slice(0, 8),
-    [products],
-  );
+  const [isMobile, setIsMobile] = useState(false);
+  const [initialProductLimit, setInitialProductLimit] = useState(6);
+
+  useEffect(() => {
+    const mobile = window.innerWidth < 768;
+    setIsMobile(mobile);
+    setInitialProductLimit(mobile ? 2 : 6);
+  }, []);
+
+  const discountedProducts = useMemo(() => {
+    if (!products.length) return [];
+    return products
+      .filter((p) => p.discount_price && p.discount_price < p.price)
+      .slice(0, initialProductLimit);
+  }, [products, initialProductLimit]);
 
   const isValidMainCategory = useCallback(
     (cat) => {
@@ -126,21 +178,9 @@ function Home() {
     [categories],
   );
 
-  const validCategories = useMemo(
-    () => categories.filter((cat) => isValidMainCategory(cat)),
-    [categories, isValidMainCategory],
-  );
+  const validCategories = categories.filter((cat) => !cat.parent_id);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gray-900 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading products...</p>
-        </div>
-      </div>
-    );
-  }
+  const hasContent = products.length > 0 || categories.length > 0;
 
   if (error) {
     return (
@@ -239,22 +279,25 @@ function Home() {
         </section>
       )}
 
-      {validCategories
-        .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
-        .map((category) => (
-          <CategorySection
-            key={category.id}
-            category={category}
-            products={products}
-            brands={brands}
-            allCategories={categories}
-          />
-        ))}
-
-      {validCategories.length === 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-200 text-center text-gray-500">
-          No categories available yet. Add products from the admin panel.
-        </section>
+      {loading || validCategories.length === 0 ? (
+        <>
+          <CategorySectionSkeleton />
+          <CategorySectionSkeleton />
+          <CategorySectionSkeleton />
+        </>
+      ) : (
+        validCategories
+          .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
+          .map((category) => (
+            <CategorySection
+              key={category.id}
+              category={category}
+              products={products}
+              brands={brands}
+              allCategories={categories}
+              isLoading={productsLoading}
+            />
+          ))
       )}
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-200 hidden">
@@ -321,50 +364,54 @@ function Home() {
         </div>
       </section>
 
-      <RecentlyViewed />
+      <Suspense fallback={null}>
+        <RecentlyViewed />
+      </Suspense>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-200">
-        <div className="flex items-center border-b border-gray-200 pb-4 mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">
-            Latest News & Articles
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {blogs.length > 0 ? (
-            blogs.slice(0, 3).map((blog) => (
-              <Link key={blog.id} to={`/blog/${blog.slug}`} className="group">
-                <div className="overflow-hidden rounded-sm mb-4">
-                  <img
-                    src={blog.featured_image || "/placeholder-blog.png"}
-                    alt={blog.title}
-                    loading="lazy"
-                    width="400"
-                    height="192"
-                    className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="text-xs text-gray-500 uppercase mb-2">
-                  {new Date(blog.created_at).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-accent-500 transition-colors line-clamp-2">
-                  {blog.title}
-                </h3>
-                <p className="text-sm text-gray-600 line-clamp-2">
-                  {blog.excerpt || blog.content?.substring(0, 150) + "..."}
-                </p>
-              </Link>
-            ))
-          ) : (
-            <div className="col-span-3 text-center text-gray-500 py-8">
-              No blog posts available yet.
-            </div>
-          )}
-        </div>
-      </section>
+      {blogs.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-200">
+          <div className="flex items-center border-b border-gray-200 pb-4 mb-6">
+            <h2 className="text-2xl font-bold text-gray-900">
+              Latest News & Articles
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {blogs.length > 0 ? (
+              blogs.slice(0, 3).map((blog) => (
+                <Link key={blog.id} to={`/blog/${blog.slug}`} className="group">
+                  <div className="overflow-hidden rounded-sm mb-4">
+                    <img
+                      src={blog.featured_image || "/placeholder-blog.png"}
+                      alt={blog.title}
+                      loading="lazy"
+                      width="400"
+                      height="192"
+                      className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="text-xs text-gray-500 uppercase mb-2">
+                    {new Date(blog.created_at).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-accent-500 transition-colors line-clamp-2">
+                    {blog.title}
+                  </h3>
+                  <p className="text-sm text-gray-600 line-clamp-2">
+                    {blog.excerpt || blog.content?.substring(0, 150) + "..."}
+                  </p>
+                </Link>
+              ))
+            ) : (
+              <div className="col-span-3 text-center text-gray-500 py-8">
+                No blog posts available yet.
+              </div>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

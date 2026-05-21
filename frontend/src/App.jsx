@@ -5,12 +5,12 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { ProductsProvider } from "./context/ProductsContext";
 
-// Lazy load all pages for better performance
-const Home = lazy(() => import("./pages/Home"));
-const Shop = lazy(() => import("./pages/Shop"));
-const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const Home = lazy(() => import(/* webpackPrefetch: true */ "./pages/Home"));
+const Shop = lazy(() => import(/* webpackPrefetch: true */ "./pages/Shop"));
+const ProductDetail = lazy(
+  () => import(/* webpackPrefetch: true */ "./pages/ProductDetail"),
+);
 
-// Other lazy loaded pages
 const Cart = lazy(() => import("./pages/Cart"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const Blog = lazy(() => import("./pages/Blog"));
@@ -38,7 +38,6 @@ const Admin = lazy(() => import("./pages/Admin"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
 const OrderTracking = lazy(() => import("./pages/OrderTracking"));
 
-// Loading fallback component
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen">
     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent-500"></div>

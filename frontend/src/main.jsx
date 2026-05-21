@@ -22,6 +22,9 @@ import { ProductsProvider } from "./context/ProductsContext";
 
 import App from "./App.jsx";
 import "./index.css";
+import { warmCache } from "./utils/preloadData";
+
+warmCache();
 
 const GOOGLE_CLIENT_ID =
   "733792858777-k1rtdj04n541ckvgvqfblvgmml5uoamn.apps.googleusercontent.com";

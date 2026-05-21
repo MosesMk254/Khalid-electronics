@@ -8,28 +8,61 @@
       href="/frontend/src/assets/Khalid-logo.png"
     />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"
+    />
     <meta
       name="description"
       content="Khalid Electronics - Your trusted electronic store for quality products from trusted brands. Shop smartphones, tablets, laptops, cameras, and more."
     />
     <meta name="theme-color" content="#1a1a2e" />
-    <meta
-      http-equiv="Cache-Control"
-      content="public, max-age=31536000, immutable"
-    />
     <title>Khalid Electronics - Your Trusted Electronic Store</title>
 
-    <!-- Preload critical assets -->
+    <link rel="dns-prefetch" href="https://khalidelectronics.co.ke" />
+    <link rel="preconnect" href="https://khalidelectronics.co.ke" crossorigin />
+
+    <link rel="dns-prefetch" href="https://accounts.google.com" />
+    <link rel="preconnect" href="https://accounts.google.com" crossorigin />
+
     <link rel="modulepreload" href="/src/main.jsx" />
 
-    <!-- Performance hints -->
+    <style>
+      #root {
+        min-height: 100vh;
+        background: #f9fafb;
+      }
+      .loader {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .spinner {
+        width: 3rem;
+        height: 3rem;
+        border: 3px solid #e5e7eb;
+        border-top-color: #1f2937;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="loader">
+        <div class="spinner"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

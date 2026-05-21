@@ -24,14 +24,22 @@ export default defineConfig({
     sourcemap: false,
     terserOptions: {
       compress: {
+        drop_console: true,
         drop_debugger: true,
-        passes: 2,
+        passes: 3,
+        pure_funcs: ["console.log", "console.info", "console.debug"],
+        unsafe: true,
+        unsafe_comps: true,
+        unsafe_math: true,
+        unsafe_proto: true,
       },
       mangle: {
         safari10: true,
+        toplevel: true,
       },
       format: {
         comments: false,
+        ecma: 2020,
       },
     },
     rollupOptions: {
@@ -50,7 +58,26 @@ export default defineConfig({
             if (id.includes("lucide-react")) {
               return "icons";
             }
+            if (id.includes("react-helmet")) {
+              return "helmet";
+            }
+            if (id.includes("@react-oauth")) {
+              return "oauth";
+            }
+            if (id.includes("react-quill") || id.includes("quill")) {
+              return "editor";
+            }
+            if (id.includes("dompurify")) {
+              return "sanitizer";
+            }
             return "vendor";
+          }
+
+          if (id.includes("/src/components/admin/")) {
+            return "admin";
+          }
+          if (id.includes("/src/pages/Admin")) {
+            return "admin";
           }
         },
         chunkFileNames: "assets/[name]-[hash].js",
@@ -58,11 +85,21 @@ export default defineConfig({
         assetFileNames: "assets/[name]-[hash].[ext]",
       },
     },
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 500,
     reportCompressedSize: false,
+    target: "es2015",
+    cssCodeSplit: true,
+    assetsInlineLimit: 4096,
   },
   optimizeDeps: {
     include: ["react", "react-dom", "react-router-dom", "axios"],
+    esbuildOptions: {
+      target: "es2015",
+    },
+  },
+  esbuild: {
+    logOverride: { "this-is-undefined-in-esm": "silent" },
+    treeShaking: true,
   },
   server: {
     hmr: {

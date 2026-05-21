@@ -33,7 +33,8 @@ export default function LazyImage({
         });
       },
       {
-        rootMargin: "100px", // Increased from 50px for earlier loading
+        rootMargin: "200px",
+        threshold: 0.01,
       },
     );
 
@@ -50,19 +51,25 @@ export default function LazyImage({
 
   const optimizedSrc = optimizeImageUrl(src, {
     width: parseInt(width) || 800,
-    quality: 85,
+    quality: priority ? 85 : 75,
   });
 
   const srcSet =
     responsive && width ? generateSrcSet(src, parseInt(width)) : null;
 
+  const aspectRatio = width && height ? `${width} / ${height}` : "auto";
+
   return (
     <div
       ref={imgRef}
       className={`relative overflow-hidden bg-gray-100 ${className}`}
-      style={{ width, height }}
+      style={{
+        width: width || "100%",
+        aspectRatio,
+        minHeight: height || "auto",
+        contain: "layout style paint",
+      }}
     >
-      {/* Blur placeholder */}
       {!isLoaded && !error && (
         <div
           className="absolute inset-0 bg-gradient-to-br from-gray-200 via-gray-100 to-gray-200"
@@ -74,7 +81,6 @@ export default function LazyImage({
         />
       )}
 
-      {/* Error state */}
       {error && (
         <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
           <svg
@@ -93,7 +99,6 @@ export default function LazyImage({
         </div>
       )}
 
-      {/* Actual image */}
       {isInView && !error && (
         <img
           src={optimizedSrc}
@@ -104,13 +109,14 @@ export default function LazyImage({
               : undefined
           }
           alt={alt}
-          width={width}
-          height={height}
+          width={width || 800}
+          height={height || 800}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
+          fetchpriority={priority ? "high" : "low"}
           onLoad={() => setIsLoaded(true)}
           onError={() => setError(true)}
-          className={`w-full h-full transition-opacity duration-500 ${
+          className={`w-full h-full transition-opacity duration-300 ${
             isLoaded ? "opacity-100" : "opacity-0"
           }`}
           style={{ objectFit }}

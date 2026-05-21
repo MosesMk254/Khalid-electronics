@@ -1,4 +1,4 @@
-import { useState, memo } from "react";
+import { useState, memo, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
@@ -6,10 +6,35 @@ import { useCurrency } from "../../context/CurrencyContext";
 import LazyImage from "../common/LazyImage";
 import QuickView from "./QuickView";
 
-const ProductCard = memo(({ product }) => {
+const ProductCard = memo(({ product, priority = false }) => {
   const [showQuickView, setShowQuickView] = useState(false);
+  const [isVisible, setIsVisible] = useState(priority);
+  const cardRef = useRef(null);
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
+
+  useEffect(() => {
+    if (priority) return;
+
+    const isMobile = window.innerWidth < 768;
+    const rootMargin = isMobile ? "100px" : "200px";
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin, threshold: 0.01 },
+    );
+
+    if (cardRef.current) {
+      observer.observe(cardRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [priority]);
 
   const handleWishlistToggle = (e) => {
     e.preventDefault();
@@ -23,10 +48,32 @@ const ProductCard = memo(({ product }) => {
   const slug =
     product?.slug || product?.name?.toLowerCase().replace(/\s+/g, "-");
 
+  if (!isVisible) {
+    return (
+      <div
+        ref={cardRef}
+        className="bg-white border border-gray-200 rounded-sm h-full min-h-[300px] animate-pulse"
+      >
+        <div className="aspect-square bg-gray-200" />
+        <div className="p-4 space-y-3">
+          <div className="h-4 bg-gray-200 rounded w-3/4" />
+          <div className="h-4 bg-gray-200 rounded w-1/2" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
-      <div className="group bg-white border border-gray-200 rounded-sm overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col">
-        <div className="relative overflow-hidden bg-gray-50 aspect-square flex-shrink-0">
+      <div
+        ref={cardRef}
+        className="group bg-white border border-gray-200 rounded-sm overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col"
+        style={{ contain: "layout style paint" }}
+      >
+        <div
+          className="relative overflow-hidden bg-gray-50 aspect-square flex-shrink-0"
+          style={{ contain: "layout" }}
+        >
           {product?.badges && product.badges.length > 0 && (
             <div className="absolute top-3 left-3 z-10 flex flex-col gap-1">
               {product.badges.map((badge, index) => (
@@ -131,6 +178,7 @@ const ProductCard = memo(({ product }) => {
               alt={product.name}
               width="300"
               height="300"
+              priority={priority}
               className="transition-transform duration-300 group-hover:scale-105"
               objectFit="contain"
             />

@@ -1,18 +1,27 @@
-import { useState, memo } from "react";
+import { useState, memo, useMemo } from "react";
 import { Link } from "react-router-dom";
 import ProductCard from "../product/ProductCard";
+import { ProductCardSkeleton } from "../common/SkeletonLoader";
 import { API_BASE_URL } from "../../services/api";
 
-function CategorySection({ category, products, brands, allCategories = [] }) {
+function CategorySection({
+  category,
+  products,
+  brands,
+  allCategories = [],
+  isLoading = false,
+}) {
   const [filter, setFilter] = useState("featured");
   const [brandFilters, setBrandFilters] = useState([]);
 
   const cleanBaseUrl = API_BASE_URL ? API_BASE_URL.replace("/api", "") : "";
 
-  const subCategories = allCategories.filter(
-    (c) => c.parent_id === category.id,
-  );
-  const subCategoryIds = subCategories.map((sc) => sc.id);
+  const subCategoryIds = useMemo(() => {
+    const subCategories = allCategories.filter(
+      (c) => c.parent_id === category.id,
+    );
+    return subCategories.map((sc) => sc.id);
+  }, [allCategories, category.id]);
 
   const getFilteredProducts = () => {
     let filtered = products.filter((p) => {
@@ -47,22 +56,24 @@ function CategorySection({ category, products, brands, allCategories = [] }) {
     return filtered;
   };
 
+  const allCategoryProducts = useMemo(() => {
+    return products.filter((p) => {
+      const isDirectMatch =
+        p.category_id === category.id || p.category?.slug === category.slug;
+      const isSubMatch =
+        subCategoryIds.includes(p.category_id) ||
+        p.category?.parent_id === category.id;
+      return isDirectMatch || isSubMatch;
+    });
+  }, [products, category.id, category.slug, subCategoryIds]);
+
   const filteredProducts = getFilteredProducts();
 
-  // Get all products in this category (not filtered by tab)
-  const allCategoryProducts = products.filter((p) => {
-    const isDirectMatch =
-      p.category_id === category.id || p.category?.slug === category.slug;
-    const isSubMatch =
-      subCategoryIds.includes(p.category_id) ||
-      p.category?.parent_id === category.id;
-    return isDirectMatch || isSubMatch;
-  });
-
-  // Show all brands in the category, not just filtered ones
-  const categoryBrands = brands.filter((b) =>
-    allCategoryProducts.some((p) => p.brand === b.name),
-  );
+  const categoryBrands = useMemo(() => {
+    return brands.filter((b) =>
+      allCategoryProducts.some((p) => p.brand === b.name),
+    );
+  }, [brands, allCategoryProducts]);
 
   const featuredProduct = filteredProducts[0];
 
@@ -82,7 +93,6 @@ function CategorySection({ category, products, brands, allCategories = [] }) {
 
   const bannerBgColor = category.banner_bg_color || "from-blue-900 to-blue-700";
 
-  // Only hide category if it has no products at all
   if (allCategoryProducts.length === 0) {
     return null;
   }
@@ -133,23 +143,49 @@ function CategorySection({ category, products, brands, allCategories = [] }) {
               src={bannerImage}
               alt={`Featured ${category.name}`}
               loading="lazy"
+              fetchpriority="low"
+              decoding="async"
               width="280"
               height="200"
               className="w-full h-auto object-contain max-h-[200px]"
+              style={{ aspectRatio: "280/200" }}
             />
           </div>
         </Link>
 
         <div className="flex-1 grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2 sm:gap-4 p-2 sm:p-4">
-          {filteredProducts.slice(0, 6).map((product) => (
-            <div key={product.id} className="w-full">
-              <ProductCard product={product} />
-            </div>
-          ))}
-          {filteredProducts.length === 0 && (
-            <div className="col-span-full text-center py-12 text-gray-700">
-              No products found with selected filters
-            </div>
+          {isLoading && filteredProducts.length === 0 ? (
+            <>
+              {[
+                ...Array(
+                  typeof window !== "undefined" && window.innerWidth < 768
+                    ? 2
+                    : 6,
+                ),
+              ].map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </>
+          ) : (
+            <>
+              {filteredProducts
+                .slice(
+                  0,
+                  typeof window !== "undefined" && window.innerWidth < 768
+                    ? 2
+                    : 6,
+                )
+                .map((product, index) => (
+                  <div key={product.id} className="w-full">
+                    <ProductCard product={product} priority={true} />
+                  </div>
+                ))}
+              {filteredProducts.length === 0 && !isLoading && (
+                <div className="col-span-full text-center py-12 text-gray-700">
+                  No products found with selected filters
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -160,7 +196,6 @@ function CategorySection({ category, products, brands, allCategories = [] }) {
             </h3>
             <ul className="space-y-3 text-sm text-gray-700">
               {categoryBrands.map((brand) => {
-                // Find which tab has products for this brand
                 const brandProducts = allCategoryProducts.filter(
                   (p) => p.brand === brand.name,
                 );
@@ -184,15 +219,12 @@ function CategorySection({ category, products, brands, allCategories = [] }) {
                       const isSelected = brandFilters.includes(brand.name);
 
                       if (isSelected) {
-                        // Deselect brand
                         setBrandFilters((prev) =>
                           prev.filter((b) => b !== brand.name),
                         );
                       } else {
-                        // Select brand and switch to appropriate tab
                         setBrandFilters((prev) => [...prev, brand.name]);
 
-                        // Smart tab switching: find the best tab for this brand
                         if (hasFeatured && filter !== "featured") {
                           setFilter("featured");
                         } else if (

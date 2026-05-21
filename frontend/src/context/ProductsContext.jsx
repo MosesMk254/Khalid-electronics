@@ -6,6 +6,11 @@ import React, {
   useCallback,
 } from "react";
 import api from "../services/api";
+import {
+  getCachedData,
+  setCachedData,
+  deduplicateRequest,
+} from "../utils/apiCache";
 
 const ProductsContext = createContext();
 
@@ -18,9 +23,22 @@ export const useProducts = () => {
 };
 
 export const ProductsProvider = ({ children }) => {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(
+    () => getCachedData("products") || [],
+  );
+  const [categories, setCategories] = useState(
+    () => getCachedData("categories") || [],
+  );
+
+  const cachedProducts = getCachedData("products");
+  const cachedCategories = getCachedData("categories");
+  const hasCache =
+    cachedProducts &&
+    cachedCategories &&
+    cachedProducts.length > 0 &&
+    cachedCategories.length > 0;
+
+  const [loading, setLoading] = useState(!hasCache);
   const [error, setError] = useState(null);
   const [lastFetch, setLastFetch] = useState(null);
 
@@ -28,46 +46,74 @@ export const ProductsProvider = ({ children }) => {
 
   const fetchProducts = useCallback(
     async (force = false) => {
-      if (
-        !force &&
-        lastFetch &&
-        Date.now() - lastFetch < CACHE_DURATION &&
-        products.length > 0
-      ) {
-        return products;
-      }
+      return deduplicateRequest("products", async () => {
+        if (
+          !force &&
+          lastFetch &&
+          Date.now() - lastFetch < CACHE_DURATION &&
+          products.length > 0
+        ) {
+          return products;
+        }
 
-      try {
-        setLoading(true);
-        const response = await api.get("/products");
-        const data = Array.isArray(response.data) ? response.data : [];
-        setProducts(data);
-        setLastFetch(Date.now());
-        setError(null);
-        return data;
-      } catch (err) {
-        setError("Failed to load products");
-        setProducts([]);
-        return [];
-      } finally {
-        setLoading(false);
-      }
+        try {
+          const response = await api.get("/products");
+          const data = Array.isArray(response.data) ? response.data : [];
+          setProducts(data);
+          setLastFetch(Date.now());
+          setError(null);
+          setCachedData("products", data);
+          return data;
+        } catch (err) {
+          setError("Failed to load products");
+          const cached = getCachedData("products");
+          if (cached) {
+            setProducts(cached);
+            return cached;
+          }
+          setProducts([]);
+          return [];
+        }
+      });
     },
     [lastFetch, products],
   );
 
   const fetchCategories = useCallback(async () => {
-    try {
-      const response = await api.get("/categories");
-      const data = Array.isArray(response.data) ? response.data : [];
-      setCategories(data);
-    } catch (err) {
-      setCategories([]);
-    }
+    return deduplicateRequest("categories", async () => {
+      try {
+        const response = await api.get("/categories");
+        const data = Array.isArray(response.data) ? response.data : [];
+        setCategories(data);
+        setCachedData("categories", data);
+        return data;
+      } catch (err) {
+        const cached = getCachedData("categories");
+        if (cached) {
+          setCategories(cached);
+          return cached;
+        }
+        setCategories([]);
+        return [];
+      }
+    });
   }, []);
 
   useEffect(() => {
-    Promise.all([fetchProducts(), fetchCategories()]);
+    const loadData = async () => {
+      if (products.length > 0 && categories.length > 0) {
+        // Have cache - show immediately, refresh in background
+        setLoading(false);
+        Promise.all([fetchProducts(), fetchCategories()]);
+      } else {
+        // No cache - fetch and wait
+        setLoading(true);
+        await Promise.all([fetchProducts(), fetchCategories()]);
+        setLoading(false);
+      }
+    };
+
+    loadData();
   }, []);
 
   const value = {

@@ -6,6 +6,11 @@ import { useCurrency } from "../../context/CurrencyContext";
 import { useAuth } from "../../context/AuthContext";
 import { useDebounce } from "../../hooks/useDebounce";
 import api from "../../services/api";
+import {
+  getCachedData,
+  setCachedData,
+  deduplicateRequest,
+} from "../../utils/apiCache";
 import MobileNav from "./MobileNav";
 import CategorySidebar from "../home/CategorySidebar";
 
@@ -32,31 +37,55 @@ export default function Navbar() {
 
   useEffect(() => {
     const fetchCategories = async () => {
-      try {
-        const response = await api.get("/categories");
-        const data = response.data;
-        const allCats = Array.isArray(data) ? data : [];
-        const mainCategories = allCats.filter((c) => !c.parent_id);
-        const hierarchy = mainCategories.map((parent) => ({
-          ...parent,
-          subs: allCats.filter((sub) => sub.parent_id === parent.id),
-        }));
-        setCategories(hierarchy);
-      } catch (error) {
-        setCategories([]);
+      const cached = getCachedData("navCategories");
+      if (cached) {
+        setCategories(cached);
+        return;
       }
+
+      return deduplicateRequest("navCategories", async () => {
+        try {
+          const response = await api.get("/categories");
+          const data = response.data;
+          const allCats = Array.isArray(data) ? data : [];
+          const mainCategories = allCats.filter((c) => !c.parent_id);
+          const hierarchy = mainCategories.map((parent) => ({
+            ...parent,
+            subs: allCats.filter((sub) => sub.parent_id === parent.id),
+          }));
+          setCategories(hierarchy);
+          setCachedData("navCategories", hierarchy);
+          return hierarchy;
+        } catch (error) {
+          setCategories([]);
+          return [];
+        }
+      });
     };
-    fetchCategories();
 
     const fetchPromoBanners = async () => {
-      try {
-        const response = await api.get("/promo-banners");
-        const data = response.data;
-        setPromoBanners(Array.isArray(data) ? data : []);
-      } catch (error) {
-        setPromoBanners([]);
+      const cached = getCachedData("promoBanners");
+      if (cached) {
+        setPromoBanners(cached);
+        return;
       }
+
+      return deduplicateRequest("promoBanners", async () => {
+        try {
+          const response = await api.get("/promo-banners");
+          const data = response.data;
+          const banners = Array.isArray(data) ? data : [];
+          setPromoBanners(banners);
+          setCachedData("promoBanners", banners);
+          return banners;
+        } catch (error) {
+          setPromoBanners([]);
+          return [];
+        }
+      });
     };
+
+    fetchCategories();
     fetchPromoBanners();
 
     const handleScroll = () => {

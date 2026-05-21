@@ -1,25 +1,44 @@
 import { useState, useEffect, memo } from "react";
 import Button from "../common/Button";
 import api from "../../services/api";
+import {
+  getCachedData,
+  setCachedData,
+  deduplicateRequest,
+} from "../../utils/apiCache";
 
 function HeroSlider() {
-  const [slides, setSlides] = useState([]);
+  const [slides, setSlides] = useState(() => getCachedData("heroSlides") || []);
   const [current, setCurrent] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(slides.length === 0);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
-    fetchSlides();
+    if (slides.length === 0) {
+      fetchSlides();
+    }
   }, []);
 
   const fetchSlides = async () => {
-    try {
-      const response = await api.get("/hero-slides");
-      setSlides(response.data);
-    } catch (error) {
-      console.error("Error fetching hero slides", error);
-    } finally {
-      setLoading(false);
-    }
+    return deduplicateRequest("heroSlides", async () => {
+      try {
+        const response = await api.get("/hero-slides");
+        const data = response.data;
+        setSlides(data);
+        setCachedData("heroSlides", data);
+        return data;
+      } catch (error) {
+        console.error("Error fetching hero slides", error);
+        const cached = getCachedData("heroSlides");
+        if (cached) {
+          setSlides(cached);
+          return cached;
+        }
+        return [];
+      } finally {
+        setLoading(false);
+      }
+    });
   };
 
   useEffect(() => {
@@ -90,7 +109,10 @@ function HeroSlider() {
             )}
           </div>
 
-          <div className="w-full md:w-1/2 h-1/2 md:h-full flex items-center justify-center relative px-4 md:pr-8 pb-4 md:pb-0 z-10">
+          <div
+            className="w-full md:w-1/2 h-1/2 md:h-full flex items-center justify-center relative px-4 md:pr-8 pb-4 md:pb-0 z-10"
+            style={{ contain: "layout" }}
+          >
             <img
               src={slide.image_url}
               alt={slide.title}
@@ -98,7 +120,9 @@ function HeroSlider() {
               height="800"
               loading={index === 0 ? "eager" : "lazy"}
               fetchpriority={index === 0 ? "high" : "low"}
+              decoding={index === 0 ? "sync" : "async"}
               className="max-w-full h-auto object-contain drop-shadow-2xl max-h-[250px] sm:max-h-[300px] md:max-h-[450px] lg:max-h-[500px]"
+              style={{ aspectRatio: "1/1" }}
             />
           </div>
         </div>
