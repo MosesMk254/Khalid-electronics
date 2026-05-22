@@ -88,12 +88,6 @@ function Home() {
     }
   }, []);
 
-  useEffect(() => {
-    if (products.length > 0) {
-      setProductsLoading(false);
-    }
-  }, [products]);
-
   const getBrandsByCategory = useCallback(
     (categoryName) => {
       const searchNameLower = categoryName.toLowerCase();
@@ -281,7 +275,6 @@ function Home() {
 
       {loading || validCategories.length === 0 ? (
         <>
-          <CategorySectionSkeleton />
           <CategorySectionSkeleton />
           <CategorySectionSkeleton />
         </>

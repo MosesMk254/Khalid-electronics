@@ -143,7 +143,7 @@ function CategorySection({
               src={bannerImage}
               alt={`Featured ${category.name}`}
               loading="lazy"
-              fetchpriority="low"
+              fetchPriority="low"
               decoding="async"
               width="280"
               height="200"

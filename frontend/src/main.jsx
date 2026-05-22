@@ -21,6 +21,7 @@ import { CurrencyProvider } from "./context/CurrencyContext";
 import { ProductsProvider } from "./context/ProductsContext";
 
 import App from "./App.jsx";
+import ScrollToTop from "./components/ScrollToTop";
 import "./index.css";
 import { warmCache } from "./utils/preloadData";
 
@@ -34,6 +35,7 @@ createRoot(document.getElementById("root")).render(
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <HelmetProvider>
         <BrowserRouter>
+          <ScrollToTop />
           <AuthProvider>
             <ProductsProvider>
               <WishlistProvider>

@@ -20,18 +20,28 @@ export default defineConfig({
   ],
   build: {
     minify: "terser",
-    cssMinify: true,
+    cssMinify: "lightningcss",
     sourcemap: false,
+    modulePreload: {
+      polyfill: false,
+    },
     terserOptions: {
       compress: {
         drop_console: true,
         drop_debugger: true,
-        passes: 3,
-        pure_funcs: ["console.log", "console.info", "console.debug"],
+        passes: 4,
+        pure_funcs: [
+          "console.log",
+          "console.info",
+          "console.debug",
+          "console.warn",
+        ],
         unsafe: true,
         unsafe_comps: true,
         unsafe_math: true,
         unsafe_proto: true,
+        dead_code: true,
+        unused: true,
       },
       mangle: {
         safari10: true,
@@ -46,38 +56,24 @@ export default defineConfig({
       output: {
         manualChunks: (id) => {
           if (id.includes("node_modules")) {
+            // Split React separately for better caching
             if (id.includes("react") || id.includes("react-dom")) {
-              return "react-core";
+              return "react-vendor";
             }
             if (id.includes("react-router")) {
-              return "react-router";
-            }
-            if (id.includes("axios")) {
-              return "axios";
-            }
-            if (id.includes("lucide-react")) {
-              return "icons";
-            }
-            if (id.includes("react-helmet")) {
-              return "helmet";
-            }
-            if (id.includes("@react-oauth")) {
-              return "oauth";
+              return "router";
             }
             if (id.includes("react-quill") || id.includes("quill")) {
               return "editor";
             }
-            if (id.includes("dompurify")) {
-              return "sanitizer";
+            if (
+              id.includes("/src/components/admin/") ||
+              id.includes("/src/pages/Admin")
+            ) {
+              return "admin";
             }
+            // Other vendor libraries
             return "vendor";
-          }
-
-          if (id.includes("/src/components/admin/")) {
-            return "admin";
-          }
-          if (id.includes("/src/pages/Admin")) {
-            return "admin";
           }
         },
         chunkFileNames: "assets/[name]-[hash].js",
@@ -85,11 +81,11 @@ export default defineConfig({
         assetFileNames: "assets/[name]-[hash].[ext]",
       },
     },
-    chunkSizeWarningLimit: 500,
+    chunkSizeWarningLimit: 400,
     reportCompressedSize: false,
-    target: "es2015",
-    cssCodeSplit: true,
-    assetsInlineLimit: 4096,
+    target: "es2020",
+    cssCodeSplit: false,
+    assetsInlineLimit: 8192,
   },
   optimizeDeps: {
     include: ["react", "react-dom", "react-router-dom", "axios"],

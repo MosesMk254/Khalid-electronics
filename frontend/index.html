@@ -19,15 +19,17 @@
     <meta name="theme-color" content="#1a1a2e" />
     <title>Khalid Electronics - Your Trusted Electronic Store</title>
 
-    <link rel="dns-prefetch" href="https://khalidelectronics.co.ke" />
     <link rel="preconnect" href="https://khalidelectronics.co.ke" crossorigin />
-
-    <link rel="dns-prefetch" href="https://accounts.google.com" />
+    <link rel="dns-prefetch" href="https://khalidelectronics.co.ke" />
     <link rel="preconnect" href="https://accounts.google.com" crossorigin />
-
-    <link rel="modulepreload" href="/src/main.jsx" />
+    <link rel="dns-prefetch" href="https://accounts.google.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <style>
+      * {
+        font-display: swap;
+      }
       #root {
         min-height: 100vh;
         background: #f9fafb;
@@ -50,6 +52,11 @@
         to {
           transform: rotate(360deg);
         }
+      }
+      /* Critical image optimization */
+      img {
+        max-width: 100%;
+        height: auto;
       }
     </style>
 

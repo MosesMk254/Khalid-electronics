@@ -4,7 +4,6 @@ import Layout from "./components/layout/Layout";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { ProductsProvider } from "./context/ProductsContext";
-import ScrollToTop from "./components/ScrollToTop";
 
 const Home = lazy(() => import(/* webpackPrefetch: true */ "./pages/Home"));
 const Shop = lazy(() => import(/* webpackPrefetch: true */ "./pages/Shop"));
@@ -48,7 +47,6 @@ const PageLoader = () => (
 export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
-      <ScrollToTop />
       <Routes>
         <Route
           path="/admin/*"

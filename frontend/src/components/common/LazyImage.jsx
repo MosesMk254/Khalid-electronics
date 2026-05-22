@@ -51,7 +51,7 @@ export default function LazyImage({
 
   const optimizedSrc = optimizeImageUrl(src, {
     width: parseInt(width) || 800,
-    quality: priority ? 85 : 75,
+    quality: priority ? 65 : 50,
   });
 
   const srcSet =
@@ -113,7 +113,7 @@ export default function LazyImage({
           height={height || 800}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
-          fetchpriority={priority ? "high" : "low"}
+          fetchPriority={priority ? "high" : "low"}
           onLoad={() => setIsLoaded(true)}
           onError={() => setError(true)}
           className={`w-full h-full transition-opacity duration-300 ${

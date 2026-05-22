@@ -16,8 +16,26 @@ function HeroSlider() {
   useEffect(() => {
     if (slides.length === 0) {
       fetchSlides();
+    } else if (slides.length > 0 && slides[0]?.image_url) {
+      // Preload first hero image for faster LCP (mobile-first)
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "image";
+      link.href = `${slides[0].image_url}?w=250&q=60`;
+      link.fetchPriority = "high";
+      link.media = "(max-width: 640px)";
+      document.head.appendChild(link);
+
+      // Desktop preload
+      const linkDesktop = document.createElement("link");
+      linkDesktop.rel = "preload";
+      linkDesktop.as = "image";
+      linkDesktop.href = `${slides[0].image_url}?w=600&q=70`;
+      linkDesktop.fetchPriority = "high";
+      linkDesktop.media = "(min-width: 641px)";
+      document.head.appendChild(linkDesktop);
     }
-  }, []);
+  }, [slides]);
 
   const fetchSlides = async () => {
     return deduplicateRequest("heroSlides", async () => {
@@ -114,12 +132,14 @@ function HeroSlider() {
             style={{ contain: "layout" }}
           >
             <img
-              src={slide.image_url}
+              src={`${slide.image_url}?w=250&q=60`}
               alt={slide.title}
-              width="800"
-              height="800"
+              width="250"
+              height="250"
+              srcSet={`${slide.image_url}?w=250&q=60 250w, ${slide.image_url}?w=400&q=65 400w, ${slide.image_url}?w=600&q=70 600w`}
+              sizes="(max-width: 640px) 250px, (max-width: 768px) 400px, 600px"
               loading={index === 0 ? "eager" : "lazy"}
-              fetchpriority={index === 0 ? "high" : "low"}
+              fetchPriority={index === 0 ? "high" : "low"}
               decoding={index === 0 ? "sync" : "async"}
               className="max-w-full h-auto object-contain drop-shadow-2xl max-h-[250px] sm:max-h-[300px] md:max-h-[450px] lg:max-h-[500px]"
               style={{ aspectRatio: "1/1" }}
