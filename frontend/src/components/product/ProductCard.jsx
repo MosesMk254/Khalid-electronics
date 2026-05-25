@@ -119,6 +119,11 @@ const ProductCard = memo(({ product, priority = false }) => {
                   ? "bg-accent-500 text-white"
                   : "bg-white text-gray-700 hover:bg-accent-500 hover:text-white"
               }`}
+              aria-label={
+                isInWishlist(product.id)
+                  ? "Remove from wishlist"
+                  : "Add to wishlist"
+              }
               title={
                 isInWishlist(product.id)
                   ? "Remove from wishlist"
@@ -145,6 +150,7 @@ const ProductCard = memo(({ product, priority = false }) => {
                 setShowQuickView(true);
               }}
               className="w-9 h-9 bg-white rounded-full flex items-center justify-center text-gray-700 hover:bg-accent-500 hover:text-white transition-colors"
+              aria-label="Quick view product"
               title="Quick view"
             >
               <svg
@@ -168,7 +174,11 @@ const ProductCard = memo(({ product, priority = false }) => {
             </button>
           </div>
 
-          <Link to={`/product/${slug}`} className="block h-full p-4">
+          <Link
+            to={`/product/${slug}`}
+            className="block h-full p-4"
+            aria-label={`View ${product.name}`}
+          >
             <LazyImage
               src={
                 product?.images?.[0]?.image_url ||
@@ -196,7 +206,7 @@ const ProductCard = memo(({ product, priority = false }) => {
           <div className="flex items-center text-yellow-400 text-[10px] sm:text-xs mb-2 sm:mb-3">
             {"★".repeat(Math.floor(product?.rating || 0))}
             {"☆".repeat(5 - Math.floor(product?.rating || 0))}
-            <span className="text-gray-400 text-[9px] sm:text-[11px] ml-1">
+            <span className="text-gray-600 text-[9px] sm:text-[11px] ml-1">
               ({product?.reviews?.length || 0})
             </span>
           </div>

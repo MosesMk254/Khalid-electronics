@@ -222,16 +222,17 @@ function Home() {
           <Link
             to="/shop"
             className="w-full md:w-1/2 bg-gradient-to-r from-gray-900 to-gray-800 h-[200px] flex items-center justify-between p-8 hover:shadow-xl transition-shadow"
+            aria-label="Shop new arrivals - Latest tech just arrived"
           >
             <div>
               <p className="text-accent-500 text-xs tracking-widest uppercase mb-2">
                 New Arrivals
               </p>
-              <h3 className="text-white text-2xl font-bold uppercase mb-4">
+              <div className="text-white text-2xl font-bold uppercase mb-4">
                 Latest Tech
                 <br />
                 Just Arrived
-              </h3>
+              </div>
               <span className="bg-white text-gray-900 text-xs font-bold px-4 py-2 uppercase inline-block hover:bg-accent-500 hover:text-white transition-colors">
                 Shop Now →
               </span>
@@ -240,16 +241,17 @@ function Home() {
           <Link
             to="/shop"
             className="w-full md:w-1/2 bg-gradient-to-r from-accent-500 to-red-600 h-[200px] flex items-center justify-between p-8 hover:shadow-xl transition-shadow"
+            aria-label="Shop products from trusted brands"
           >
             <div>
               <p className="text-white text-xs tracking-widest uppercase mb-2">
                 Trusted Brands
               </p>
-              <h3 className="text-white text-2xl font-bold uppercase mb-4">
+              <div className="text-white text-2xl font-bold uppercase mb-4">
                 Products
                 <br />
                 From trusted brands
-              </h3>
+              </div>
               <span className="bg-white text-gray-900 text-xs font-bold px-4 py-2 uppercase inline-block hover:bg-gray-900 hover:text-white transition-colors">
                 Shop Now →
               </span>
@@ -313,11 +315,11 @@ function Home() {
             <span className="bg-white text-purple-900 text-[10px] px-2 py-0.5 font-bold uppercase mb-4 inline-block">
               TABLET
             </span>
-            <h3 className="text-white text-2xl font-bold uppercase leading-tight mb-4">
+            <div className="text-white text-2xl font-bold uppercase leading-tight mb-4">
               iPAD
               <br />
               PRO M2
-            </h3>
+            </div>
             <p className="text-white text-sm mb-6">SHOP NOW →</p>
             <div className="mt-8">
               <img

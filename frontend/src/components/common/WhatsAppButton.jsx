@@ -50,6 +50,7 @@ export default function WhatsAppButton() {
             <button
               onClick={() => setIsOpen(false)}
               className="text-white hover:text-gray-200"
+              aria-label="Close WhatsApp chat"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path
@@ -74,24 +75,28 @@ export default function WhatsAppButton() {
                   setMessage("I have a question about a product...")
                 }
                 className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors"
+                aria-label="Ask about a product"
               >
                 📱 Product inquiry
               </button>
               <button
                 onClick={() => setMessage("I need help with my order...")}
                 className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors"
+                aria-label="Check order status"
               >
                 📦 Order status
               </button>
               <button
                 onClick={() => setMessage("When will my order be delivered?")}
                 className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors"
+                aria-label="Get delivery information"
               >
                 🚚 Delivery information
               </button>
               <button
                 onClick={() => setMessage("I need help with payment...")}
                 className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg text-sm transition-colors"
+                aria-label="Get payment help"
               >
                 💳 Payment help
               </button>
@@ -113,6 +118,7 @@ export default function WhatsAppButton() {
               <button
                 type="submit"
                 className="bg-[#25D366] hover:bg-[#20BA5A] text-white px-4 py-2 rounded-lg transition-colors"
+                aria-label="Send message"
               >
                 <svg
                   className="w-5 h-5"

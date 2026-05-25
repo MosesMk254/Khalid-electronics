@@ -38,7 +38,7 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-6 tracking-wide text-xs uppercase">
               Contact Info.
             </h4>
-            <ul className="space-y-4 text-gray-400 text-xs leading-relaxed">
+            <ul className="space-y-4 text-gray-300 text-xs leading-relaxed">
               <li className="flex items-start gap-3">
                 <svg
                   className="w-5 h-5 text-accent-500 shrink-0"
@@ -122,7 +122,7 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-6 tracking-wide text-xs uppercase">
               Policies
             </h4>
-            <ul className="space-y-3 text-gray-400 text-xs">
+            <ul className="space-y-3 text-gray-300 text-xs">
               <li>
                 <Link
                   to="/returns"
@@ -178,7 +178,7 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-6 tracking-wide text-xs uppercase">
               Informations
             </h4>
-            <ul className="space-y-3 text-gray-400 text-xs">
+            <ul className="space-y-3 text-gray-300 text-xs">
               <li>
                 <Link
                   to="/about"
@@ -234,7 +234,7 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-6 tracking-wide text-xs uppercase">
               Stay Informed By Newsletter
             </h4>
-            <p className="text-gray-400 text-xs mb-4 leading-relaxed">
+            <p className="text-gray-300 text-xs mb-4 leading-relaxed">
               *Subscribe to our newsletter to receive early discount offers,
               updates and new products info.
             </p>
@@ -294,8 +294,8 @@ export default function Footer() {
                 href="https://www.facebook.com/people/Khalid-Electronics/61577281355677/?mibextid=wwXIfr&rdid=bQQl0KZFpyCRGwb0&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DCPfnHndq%2F%3Fmibextid%3DwwXIfr"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#1877F2] flex items-center justify-center hover:bg-white hover:text-[#1877F2] transition-all duration-200 border border-transparent hover:border-[#1877F2] group"
                 aria-label="Visit our Facebook page"
+                className="w-8 h-8 rounded-full bg-[#1877F2] flex items-center justify-center hover:bg-white hover:text-[#1877F2] transition-all duration-200 border border-transparent hover:border-[#1877F2] group"
               >
                 <svg
                   className="w-4 h-4 fill-current text-white group-hover:text-[#1877F2]"
@@ -309,8 +309,8 @@ export default function Footer() {
                 href="https://www.instagram.com/khalidelectronics_?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-8 h-8 rounded-full bg-[#E4405F] flex items-center justify-center hover:bg-white hover:text-[#E4405F] transition-all duration-200 border border-transparent hover:border-[#E4405F] group"
                 aria-label="Visit our Instagram page"
+                className="w-8 h-8 rounded-full bg-[#E4405F] flex items-center justify-center hover:bg-white hover:text-[#E4405F] transition-all duration-200 border border-transparent hover:border-[#E4405F] group"
               >
                 <svg
                   className="w-4 h-4 fill-current text-white group-hover:text-[#E4405F]"
@@ -351,7 +351,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-400">
+        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-gray-300">
           <p>
             &copy; <span className="text-accent-500">Khalid Electronics</span> -
             All Rights Reserved
