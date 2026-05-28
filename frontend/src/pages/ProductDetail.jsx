@@ -247,7 +247,7 @@ export default function ProductDetail() {
           product.long_description ||
           `Buy ${product.name} at the best price in Kenya. ${product.category?.name || "Products"} available at Khalid Electronics with warranty and fast delivery.`
         }
-        url={`https://www.khalidelectronics.co.ke/product/${product.slug}`}
+        url={`https://khalidelectronics.co.ke/product/${product.slug}`}
         image={mainImage}
       />
 

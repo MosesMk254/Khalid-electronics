@@ -18,10 +18,10 @@ export default function SEO({
 
   // Auto-generate canonical URL from current location if not provided
   // Remove query parameters and hash to prevent duplicate content
-  const autoCanonicalUrl = `https://www.khalidelectronics.co.ke${location.pathname}`;
+  const autoCanonicalUrl = `https://khalidelectronics.co.ke${location.pathname}`;
   const canonicalUrl = url || autoCanonicalUrl;
 
-  const ogImage = image || "https://www.khalidelectronics.co.ke/og-image.jpg";
+  const ogImage = image || "https://khalidelectronics.co.ke/og-image.jpg";
 
   // Determine robots meta tag based on noIndex prop
   const robotsContent = noIndex ? "noindex, nofollow" : "index, follow";

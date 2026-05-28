@@ -197,7 +197,7 @@ function Home() {
       <SEO
         title="Khalid Electronics - Premium Electronics Store in Kenya | Smartphones, Laptops & More"
         description="Shop the latest smartphones, laptops, tablets, cameras and electronics in Kenya. Best prices on iPhone, Samsung, MacBook and more with warranty and fast delivery in Nairobi. Trusted electronics store since 2020."
-        url="https://www.khalidelectronics.co.ke"
+        url="https://khalidelectronics.co.ke"
       />
 
       <section className="w-full bg-[#f4f5f8] border-b border-gray-200 overflow-hidden">

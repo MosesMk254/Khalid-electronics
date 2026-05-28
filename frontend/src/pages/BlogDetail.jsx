@@ -148,7 +148,7 @@ export default function BlogDetail() {
       name: "Khalid Electronics",
       logo: {
         "@type": "ImageObject",
-        url: "https://www.khalidelectronics.co.ke/logo.png",
+        url: "https://khalidelectronics.co.ke/logo.png",
       },
     },
   };
@@ -158,7 +158,7 @@ export default function BlogDetail() {
       <SEO
         title={`${blog.title} | Khalid Electronics Blog`}
         description={blog.excerpt || blog.title}
-        url={`https://www.khalidelectronics.co.ke/blog/${blog.slug}`}
+        url={`https://khalidelectronics.co.ke/blog/${blog.slug}`}
         image={blog.featured_image}
         jsonLdSchema={blogSchema}
       />
