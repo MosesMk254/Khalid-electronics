@@ -6,7 +6,10 @@ export default function Delivery() {
     <div className="bg-white min-h-screen">
       <Helmet>
         <title>Delivery Terms - Khalid Electronics</title>
-        <meta name="description" content="Learn about our delivery terms and shipping policy" />
+        <meta
+          name="description"
+          content="Learn about our delivery terms and shipping policy"
+        />
       </Helmet>
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
@@ -15,7 +18,9 @@ export default function Delivery() {
             Delivery Terms
           </h1>
           <div className="text-xs text-gray-500 font-medium tracking-wider uppercase flex items-center">
-            <Link to="/" className="hover:text-accent-500 transition-colors">Home</Link>
+            <Link to="/" className="hover:text-accent-500 transition-colors">
+              Home
+            </Link>
             <span className="mx-2">›</span>
             <span className="text-gray-900">Delivery Terms</span>
           </div>
@@ -24,23 +29,41 @@ export default function Delivery() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="prose prose-sm max-w-none">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Delivery Information</h2>
-          
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Delivery Areas</h3>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Delivery Information
+          </h2>
+
+          <h3 className="text-lg font-bold text-gray-900 mb-3">
+            Delivery Areas
+          </h3>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            We deliver to all areas within Nairobi and major towns across Kenya. For remote areas, 
-            please contact us to confirm delivery availability.
+            We deliver to all areas within Nairobi and major towns across Kenya.
+            For remote areas, please contact us to confirm delivery
+            availability.
           </p>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Delivery Times</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-3">
+            Delivery Times
+          </h3>
           <ul className="list-disc list-inside text-gray-700 mb-6 space-y-2">
-            <li><strong>Within Nairobi CBD:</strong> Same day delivery (orders placed before 2 PM)</li>
-            <li><strong>Nairobi Suburbs:</strong> 1-2 business days</li>
-            <li><strong>Major Towns:</strong> 2-3 business days</li>
-            <li><strong>Remote Areas:</strong> 3-5 business days</li>
+            <li>
+              <strong>Within Nairobi CBD:</strong> Same day delivery (orders
+              placed before 2 PM)
+            </li>
+            <li>
+              <strong>Nairobi Suburbs:</strong> 1-2 business days
+            </li>
+            <li>
+              <strong>Major Towns:</strong> 2-3 business days
+            </li>
+            <li>
+              <strong>Remote Areas:</strong> 3-5 business days
+            </li>
           </ul>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Delivery Charges</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-3">
+            Delivery Charges
+          </h3>
           <ul className="list-disc list-inside text-gray-700 mb-6 space-y-2">
             <li>Within Nairobi CBD: KES 200</li>
             <li>Nairobi Suburbs: KES 300</li>
@@ -48,13 +71,18 @@ export default function Delivery() {
             <li>Free delivery on orders above KES 50,000</li>
           </ul>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Order Tracking</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-3">
+            Order Tracking
+          </h3>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            Once your order is shipped, you will receive a tracking number via SMS and email. 
-            You can track your order status in your account dashboard.
+            Once your order is shipped, you will receive a tracking number via
+            SMS and email. You can track your order status in your account
+            dashboard.
           </p>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Delivery Requirements</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-3">
+            Delivery Requirements
+          </h3>
           <ul className="list-disc list-inside text-gray-700 mb-6 space-y-2">
             <li>Someone must be available to receive the delivery</li>
             <li>Valid ID may be required for verification</li>
@@ -64,7 +92,8 @@ export default function Delivery() {
 
           <div className="bg-accent-50 border-l-4 border-accent-500 p-4 mt-8">
             <p className="text-sm text-gray-700">
-              <strong>Delivery Questions?</strong> Contact us at khalidelectronics@gmail.com or (+254) 708807474
+              <strong>Delivery Questions?</strong> Contact us at
+              khalidelectronics@gmail.com or (+254) 708807474
             </p>
           </div>
         </div>

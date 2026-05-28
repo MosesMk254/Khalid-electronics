@@ -32,8 +32,8 @@ const GOOGLE_CLIENT_ID =
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <HelmetProvider>
+    <HelmetProvider>
+      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
         <BrowserRouter>
           <ScrollToTop />
           <AuthProvider>
@@ -48,7 +48,7 @@ createRoot(document.getElementById("root")).render(
             </ProductsProvider>
           </AuthProvider>
         </BrowserRouter>
-      </HelmetProvider>
-    </GoogleOAuthProvider>
+      </GoogleOAuthProvider>
+    </HelmetProvider>
   </StrictMode>,
 );

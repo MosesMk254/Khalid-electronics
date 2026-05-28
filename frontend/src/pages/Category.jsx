@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import ProductCard from "../components/product/ProductCard";
 import { dummyProducts } from "../data/dummy";
+import SEO from "../components/common/SEO";
 
 export default function Category() {
   const { slug } = useParams();
@@ -44,9 +44,10 @@ export default function Category() {
 
   return (
     <>
-      <Helmet>
-        <title>{categoryName} - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title={`${categoryName} - Shop Best Deals | Khalid Electronics`}
+        description={`Shop the best ${categoryName} in Kenya. Browse our wide selection of quality ${categoryName.toLowerCase()} with warranty, competitive prices, and fast delivery in Nairobi and across Kenya.`}
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

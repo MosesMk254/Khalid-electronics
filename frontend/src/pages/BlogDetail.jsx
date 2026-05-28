@@ -1,8 +1,8 @@
 import { useParams, Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { useState, useEffect } from "react";
 import DOMPurify from "dompurify";
 import api from "../services/api";
+import SEO from "../components/common/SEO";
 
 export default function BlogDetail() {
   const { slug } = useParams();
@@ -131,12 +131,37 @@ export default function BlogDetail() {
     );
   }
 
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: blog.title,
+    description: blog.excerpt,
+    image: blog.featured_image,
+    datePublished: blog.published_at || blog.created_at,
+    dateModified: blog.updated_at || blog.created_at,
+    author: {
+      "@type": "Person",
+      name: blog.author || "Khalid Electronics",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Khalid Electronics",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://www.khalidelectronics.co.ke/logo.png",
+      },
+    },
+  };
+
   return (
     <>
-      <Helmet>
-        <title>{blog.title} - Khalid Electronics Blog</title>
-        <meta name="description" content={blog.excerpt} />
-      </Helmet>
+      <SEO
+        title={`${blog.title} | Khalid Electronics Blog`}
+        description={blog.excerpt || blog.title}
+        url={`https://www.khalidelectronics.co.ke/blog/${blog.slug}`}
+        image={blog.featured_image}
+        jsonLdSchema={blogSchema}
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">

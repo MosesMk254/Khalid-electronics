@@ -6,7 +6,10 @@ export default function Careers() {
     <div className="bg-white min-h-screen">
       <Helmet>
         <title>Careers - Khalid Electronics</title>
-        <meta name="description" content="Join our team at Khalid Electronics" />
+        <meta
+          name="description"
+          content="Join our team at Khalid Electronics"
+        />
       </Helmet>
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
@@ -15,7 +18,9 @@ export default function Careers() {
             Careers
           </h1>
           <div className="text-xs text-gray-500 font-medium tracking-wider uppercase flex items-center">
-            <Link to="/" className="hover:text-accent-500 transition-colors">Home</Link>
+            <Link to="/" className="hover:text-accent-500 transition-colors">
+              Home
+            </Link>
             <span className="mx-2">›</span>
             <span className="text-gray-900">Careers</span>
           </div>
@@ -24,14 +29,19 @@ export default function Careers() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="prose prose-sm max-w-none">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Join Our Team</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Join Our Team
+          </h2>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            At Khalid Electronics, we're always looking for talented individuals who are passionate about 
-            technology and customer service. Join us in our mission to provide the best electronics and 
-            customer experience in Kenya.
+            At Khalid Electronics, we're always looking for talented individuals
+            who are passionate about technology and customer service. Join us in
+            our mission to provide the best electronics and customer experience
+            in Kenya.
           </p>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Why Work With Us?</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-3">
+            Why Work With Us?
+          </h3>
           <ul className="list-disc list-inside text-gray-700 mb-6 space-y-2">
             <li>Competitive salary and benefits</li>
             <li>Professional development opportunities</li>
@@ -40,23 +50,27 @@ export default function Careers() {
             <li>Career growth opportunities</li>
           </ul>
 
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Current Openings</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-3">
+            Current Openings
+          </h3>
           <div className="space-y-4 mb-8">
             <div className="border border-gray-200 rounded-sm p-4">
               <h4 className="font-bold text-gray-900 mb-2">Sales Associate</h4>
               <p className="text-sm text-gray-600 mb-2">Full-time • Nairobi</p>
               <p className="text-sm text-gray-700">
-                We're looking for enthusiastic sales associates to join our retail team. 
-                Experience in electronics sales is a plus.
+                We're looking for enthusiastic sales associates to join our
+                retail team. Experience in electronics sales is a plus.
               </p>
             </div>
 
             <div className="border border-gray-200 rounded-sm p-4">
-              <h4 className="font-bold text-gray-900 mb-2">Technical Support Specialist</h4>
+              <h4 className="font-bold text-gray-900 mb-2">
+                Technical Support Specialist
+              </h4>
               <p className="text-sm text-gray-600 mb-2">Full-time • Nairobi</p>
               <p className="text-sm text-gray-700">
-                Provide technical support to customers. Strong knowledge of electronics and 
-                troubleshooting skills required.
+                Provide technical support to customers. Strong knowledge of
+                electronics and troubleshooting skills required.
               </p>
             </div>
 
@@ -64,22 +78,23 @@ export default function Careers() {
               <h4 className="font-bold text-gray-900 mb-2">Delivery Driver</h4>
               <p className="text-sm text-gray-600 mb-2">Full-time • Nairobi</p>
               <p className="text-sm text-gray-700">
-                Deliver products to customers across Nairobi. Valid driving license and 
-                clean driving record required.
+                Deliver products to customers across Nairobi. Valid driving
+                license and clean driving record required.
               </p>
             </div>
           </div>
 
           <h3 className="text-lg font-bold text-gray-900 mb-3">How to Apply</h3>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            To apply for any position, please send your CV and cover letter to 
-            <strong> careers@khalidelectronics.com</strong> with the position title in the subject line.
+            To apply for any position, please send your CV and cover letter to
+            <strong> careers@khalidelectronics.com</strong> with the position
+            title in the subject line.
           </p>
 
           <div className="bg-accent-50 border-l-4 border-accent-500 p-4 mt-8">
             <p className="text-sm text-gray-700">
-              <strong>Don't see a position that fits?</strong> Send us your CV anyway! We're always 
-              interested in meeting talented individuals.
+              <strong>Don't see a position that fits?</strong> Send us your CV
+              anyway! We're always interested in meeting talented individuals.
             </p>
           </div>
         </div>

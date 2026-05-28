@@ -264,7 +264,11 @@ export default function Checkout() {
 
   return (
     <div className="bg-white min-h-screen pb-20">
-      <SEO title="Checkout | Khalid Electronics" />
+      <SEO
+        title="Checkout | Khalid Electronics"
+        description="Complete your purchase securely at Khalid Electronics."
+        noIndex={true}
+      />
 
       <div className="bg-[#f4f5f8] py-6 sm:py-8 border-b border-gray-200 mb-6 sm:mb-10 text-center px-4">
         <h1 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-gray-900 mb-2">

@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import ProductCard from "../components/product/ProductCard";
 import { dummyProducts } from "../data/dummy";
+import SEO from "../components/common/SEO";
 
 export default function Search() {
   const [searchParams] = useSearchParams();
@@ -15,7 +15,7 @@ export default function Search() {
       const searchResults = dummyProducts.filter(
         (product) =>
           product.name.toLowerCase().includes(query.toLowerCase()) ||
-          product.category.toLowerCase().includes(query.toLowerCase())
+          product.category.toLowerCase().includes(query.toLowerCase()),
       );
       setResults(searchResults);
     } else {
@@ -38,12 +38,18 @@ export default function Search() {
 
   return (
     <>
-      <Helmet>
-        <title>
-          {query ? `Search Results for "${query}"` : "Search"} - Khalid
-          Electronics
-        </title>
-      </Helmet>
+      <SEO
+        title={
+          query
+            ? `Search Results for "${query}" | Khalid Electronics`
+            : "Search Products | Khalid Electronics"
+        }
+        description={
+          query
+            ? `Search results for "${query}" - Browse our electronics collection including smartphones, laptops, tablets and more.`
+            : "Search for electronics, smartphones, laptops and more at Khalid Electronics."
+        }
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

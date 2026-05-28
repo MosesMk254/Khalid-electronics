@@ -41,7 +41,11 @@ export default function Cart() {
 
   return (
     <div className="bg-white min-h-screen pb-16">
-      <SEO title="Cart | Khalid Electronics" />
+      <SEO
+        title="Shopping Cart | Khalid Electronics"
+        description="Review your shopping cart and proceed to checkout for your electronics purchase."
+        noIndex={true}
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200 mb-10 text-center">
         <h1 className="text-2xl font-bold uppercase tracking-tight text-gray-900 mb-2">

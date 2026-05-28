@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import SEO from "../components/common/SEO";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -27,9 +27,10 @@ export default function Contact() {
 
   return (
     <>
-      <Helmet>
-        <title>Contact Us - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="Contact Us - Khalid Electronics | Get in Touch"
+        description="Contact Khalid Electronics for inquiries about smartphones, laptops, and electronics. Visit our store at Jamia Mall, Nairobi or reach us via phone, email, or WhatsApp for personalized assistance."
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

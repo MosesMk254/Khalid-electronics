@@ -1,0 +1,25 @@
+# Khalid Electronics - Robots.txt
+# Allow all search engines to crawl the site
+
+User-agent: *
+Allow: /
+
+# Disallow admin and user account pages
+Disallow: /admin/
+Disallow: /account/
+Disallow: /login
+Disallow: /register
+Disallow: /checkout
+Disallow: /cart
+
+# Disallow search result pages to prevent duplicate content
+Disallow: /search?*
+
+# Allow product pages, categories, and blog
+Allow: /product/
+Allow: /category/
+Allow: /blog/
+Allow: /shop
+
+# Sitemap location (auto-generated from backend)
+Sitemap: https://khalidelectronics.co.ke/api/sitemap.xml

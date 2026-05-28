@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/product/ProductCard";
 import ProductGrid from "../components/product/ProductGrid";
 import { Link } from "react-router-dom";
 import { useProducts } from "../context/ProductsContext";
 import api from "../services/api";
+import SEO from "../components/common/SEO";
 
 const PRODUCTS_PER_PAGE = 12;
 
@@ -233,9 +233,10 @@ export default function Shop() {
 
   return (
     <div className="bg-white min-h-screen pb-16 text-gray-900">
-      <Helmet>
-        <title>Shop - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="Shop Electronics - Smartphones, Laptops & More | Khalid Electronics"
+        description="Browse our complete collection of electronics including smartphones, laptops, tablets, cameras, and accessories. Shop the latest technology from top brands with warranty and fast delivery in Kenya."
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 font-bold uppercase tracking-tight">

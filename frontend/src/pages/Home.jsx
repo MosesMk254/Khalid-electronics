@@ -13,8 +13,8 @@ import PolicyRow from "../components/home/PolicyRow";
 import ProductCard from "../components/product/ProductCard";
 import CategorySection from "../components/home/CategorySection";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 import { useProducts } from "../context/ProductsContext";
+import SEO from "../components/common/SEO";
 import {
   ProductCardSkeleton,
   CategorySectionSkeleton,
@@ -194,15 +194,11 @@ function Home() {
 
   return (
     <div className="bg-white">
-      <Helmet>
-        <title>
-          Khalid Electronics - Premium Electronics Store in Nairobi, Kenya
-        </title>
-        <meta
-          name="description"
-          content="Shop the latest smartphones, laptops, tablets, and electronics in Kenya."
-        />
-      </Helmet>
+      <SEO
+        title="Khalid Electronics - Premium Electronics Store in Kenya | Smartphones, Laptops & More"
+        description="Shop the latest smartphones, laptops, tablets, cameras and electronics in Kenya. Best prices on iPhone, Samsung, MacBook and more with warranty and fast delivery in Nairobi. Trusted electronics store since 2020."
+        url="https://www.khalidelectronics.co.ke"
+      />
 
       <section className="w-full bg-[#f4f5f8] border-b border-gray-200 overflow-hidden">
         <div className="max-w-7xl mx-auto px-0 sm:px-4 lg:px-8 relative">

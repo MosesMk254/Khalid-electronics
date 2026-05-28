@@ -1,7 +1,7 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import api from "../services/api";
+import SEO from "../components/common/SEO";
 
 export default function Blog() {
   const [blogs, setBlogs] = useState([]);
@@ -31,13 +31,10 @@ export default function Blog() {
 
   return (
     <>
-      <Helmet>
-        <title>Blog - Khalid Electronics</title>
-        <meta
-          name="description"
-          content="Latest tech news, reviews, and guides from Khalid Electronics"
-        />
-      </Helmet>
+      <SEO
+        title="Tech Blog - Latest News, Reviews & Guides | Khalid Electronics"
+        description="Stay updated with the latest technology news, product reviews, buying guides, and tech tips from Khalid Electronics. Expert insights on smartphones, laptops, and electronics in Kenya."
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

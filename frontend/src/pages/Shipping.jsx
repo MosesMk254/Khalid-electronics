@@ -6,7 +6,10 @@ export default function Shipping() {
     <div className="bg-white min-h-screen">
       <Helmet>
         <title>Orders & Shipping - Khalid Electronics</title>
-        <meta name="description" content="Learn about our orders and shipping process" />
+        <meta
+          name="description"
+          content="Learn about our orders and shipping process"
+        />
       </Helmet>
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
@@ -15,7 +18,9 @@ export default function Shipping() {
             Orders & Shipping
           </h1>
           <div className="text-xs text-gray-500 font-medium tracking-wider uppercase flex items-center">
-            <Link to="/" className="hover:text-accent-500 transition-colors">Home</Link>
+            <Link to="/" className="hover:text-accent-500 transition-colors">
+              Home
+            </Link>
             <span className="mx-2">›</span>
             <span className="text-gray-900">Orders & Shipping</span>
           </div>
@@ -33,40 +38,59 @@ export default function Shipping() {
             <li>Receive order confirmation via email and SMS</li>
           </ol>
 
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Order Processing</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Order Processing
+          </h2>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            Orders are processed within 24 hours on business days. You will receive a confirmation 
-            email once your order is confirmed and another notification when it ships.
+            Orders are processed within 24 hours on business days. You will
+            receive a confirmation email once your order is confirmed and
+            another notification when it ships.
           </p>
 
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Shipping Methods</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Shipping Methods
+          </h2>
           <ul className="list-disc list-inside text-gray-700 mb-6 space-y-2">
-            <li><strong>Standard Delivery:</strong> 2-3 business days</li>
-            <li><strong>Express Delivery:</strong> Same day or next day (Nairobi only)</li>
-            <li><strong>Pickup:</strong> Available at our Jamia Shopping Mall location</li>
+            <li>
+              <strong>Standard Delivery:</strong> 2-3 business days
+            </li>
+            <li>
+              <strong>Express Delivery:</strong> Same day or next day (Nairobi
+              only)
+            </li>
+            <li>
+              <strong>Pickup:</strong> Available at our Jamia Shopping Mall
+              location
+            </li>
           </ul>
 
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Order Tracking</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Order Tracking
+          </h2>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            Track your order status in real-time through your account dashboard or using the 
-            tracking number sent to your email.
+            Track your order status in real-time through your account dashboard
+            or using the tracking number sent to your email.
           </p>
 
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Order Modifications</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Order Modifications
+          </h2>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            To modify or cancel an order, contact us immediately at khalidelectronics@gmail.com 
-            or (+254) 708807474. Once shipped, orders cannot be modified.
+            To modify or cancel an order, contact us immediately at
+            khalidelectronics@gmail.com or (+254) 708807474. Once shipped,
+            orders cannot be modified.
           </p>
 
           <h2 className="text-xl font-bold text-gray-900 mb-4">Bulk Orders</h2>
           <p className="text-gray-700 mb-6 leading-relaxed">
-            For bulk orders or corporate purchases, please contact our sales team for special 
-            pricing and delivery arrangements.
+            For bulk orders or corporate purchases, please contact our sales
+            team for special pricing and delivery arrangements.
           </p>
 
           <div className="bg-accent-50 border-l-4 border-accent-500 p-4 mt-8">
             <p className="text-sm text-gray-700">
-              <strong>Need Help?</strong> Contact us at khalidelectronics@gmail.com or (+254) 708807474
+              <strong>Need Help?</strong> Contact us at
+              khalidelectronics@gmail.com or (+254) 708807474
             </p>
           </div>
         </div>

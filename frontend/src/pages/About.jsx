@@ -1,12 +1,13 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import SEO from "../components/common/SEO";
 
 export default function About() {
   return (
     <>
-      <Helmet>
-        <title>About Us - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="About Us - Khalid Electronics | Your Trusted Electronics Store in Kenya"
+        description="Learn about Khalid Electronics, your trusted source for quality, affordable smartphones and electronics in Nairobi. We specialize in genuine devices with personalized customer service and competitive pricing."
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
