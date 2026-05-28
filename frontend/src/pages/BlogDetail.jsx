@@ -190,7 +190,7 @@ export default function BlogDetail() {
         </div>
 
         <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
-          {blog.title}
+          {blog.title || "Blog Post"}
         </h1>
 
         <div className="flex items-center gap-6 text-sm text-gray-600 mb-8 pb-8 border-b border-gray-200">

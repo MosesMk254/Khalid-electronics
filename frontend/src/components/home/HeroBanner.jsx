@@ -91,9 +91,10 @@ function HeroSlider() {
                 {slide.subtitle}
               </p>
             )}
-            <h1 className="text-[24px] sm:text-[28px] md:text-[36px] lg:text-[46px] xl:text-[54px] font-bold text-gray-900 leading-[1.1] mb-4 md:mb-8 tracking-tight">
+            {/* Changed from H1 to H2 to fix multiple H1 tags issue */}
+            <h2 className="text-[24px] sm:text-[28px] md:text-[36px] lg:text-[46px] xl:text-[54px] font-bold text-gray-900 leading-[1.1] mb-4 md:mb-8 tracking-tight">
               {slide.title}
-            </h1>
+            </h2>
             {slide.description && (
               <p className="text-gray-600 text-sm md:text-base mb-4 md:mb-6 max-w-md line-clamp-2 md:line-clamp-none">
                 {slide.description}

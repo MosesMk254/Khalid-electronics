@@ -342,7 +342,7 @@ export default function ProductDetail() {
 
           <div className="w-full lg:w-1/2 flex flex-col">
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              {product.name}
+              {product.name || "Product Details"}
             </h1>
 
             <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200">

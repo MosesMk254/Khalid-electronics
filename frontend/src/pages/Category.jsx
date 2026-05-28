@@ -52,7 +52,7 @@ export default function Category() {
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-2xl font-bold uppercase tracking-tight text-gray-900 mb-2">
-            {categoryName}
+            {categoryName || "Shop Products"}
           </h1>
           <div className="text-xs text-gray-500 font-medium tracking-wider uppercase flex items-center">
             <Link to="/" className="hover:text-accent-500 transition-colors">

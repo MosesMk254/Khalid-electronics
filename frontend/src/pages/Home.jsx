@@ -200,6 +200,10 @@ function Home() {
         url="https://khalidelectronics.co.ke"
       />
 
+      <h1 className="sr-only">
+        Khalid Electronics - Premium Electronics Store in Kenya
+      </h1>
+
       <section className="w-full bg-[#f4f5f8] border-b border-gray-200 overflow-hidden">
         <div className="max-w-7xl mx-auto px-0 sm:px-4 lg:px-8 relative">
           <div className="flex">
