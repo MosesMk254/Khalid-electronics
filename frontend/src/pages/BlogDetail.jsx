@@ -156,8 +156,8 @@ export default function BlogDetail() {
   return (
     <>
       <SEO
-        title={`${blog.title} | Khalid Electronics Blog`}
-        description={blog.excerpt || blog.title}
+        title={`${blog.title.length > 38 ? blog.title.substring(0, 35).trim() + "..." : blog.title} | Khalid Electronics`}
+        description={(blog.excerpt || blog.title).substring(0, 155)}
         url={`https://khalidelectronics.co.ke/blog/${blog.slug}`}
         image={blog.featured_image}
         jsonLdSchema={blogSchema}

@@ -231,11 +231,26 @@ export default function Shop() {
   );
   const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
 
+  const shopSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Shop Electronics Kenya",
+    description:
+      "Browse smartphones, laptops, tablets & cameras in Kenya. Find top brands with warranty and fast delivery. Shop now at Khalid Electronics.",
+    url: "https://khalidelectronics.co.ke/shop",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Khalid Electronics",
+      url: "https://khalidelectronics.co.ke",
+    },
+  };
+
   return (
     <div className="bg-white min-h-screen pb-16 text-gray-900">
       <SEO
-        title="Shop Electronics - Smartphones, Laptops & More | Khalid Electronics"
-        description="Browse our complete collection of electronics including smartphones, laptops, tablets, cameras, and accessories. Shop the latest technology from top brands with warranty and fast delivery in Kenya."
+        title="Shop Phones, Laptops & Tablets | Khalid Electronics"
+        description="Browse smartphones, laptops, tablets & cameras in Kenya. Find top brands with warranty and fast delivery. Shop now at Khalid Electronics."
+        jsonLdSchema={shopSchema}
       />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">

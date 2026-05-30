@@ -25,11 +25,29 @@ export default function Contact() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const contactSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: "Contact Khalid Electronics",
+    url: "https://khalidelectronics.co.ke/contact",
+    mainEntity: {
+      "@type": "Organization",
+      name: "Khalid Electronics",
+      url: "https://khalidelectronics.co.ke",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Nairobi",
+        addressCountry: "KE",
+      },
+    },
+  };
+
   return (
     <>
       <SEO
-        title="Contact Us - Khalid Electronics | Get in Touch"
-        description="Contact Khalid Electronics for inquiries about smartphones, laptops, and electronics. Visit our store at Jamia Mall, Nairobi or reach us via phone, email, or WhatsApp for personalized assistance."
+        title="Contact Khalid Electronics | Customer Support Kenya"
+        description="Contact Khalid Electronics in Nairobi. Visit us at Jamia Mall, call, email or WhatsApp for help with smartphones, laptops, tablets & electronics."
+        jsonLdSchema={contactSchema}
       />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">

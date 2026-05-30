@@ -10,10 +10,10 @@ export default function SEO({
   noIndex = false,
 }) {
   const location = useLocation();
-  const siteTitle = "Khalid Electronics - Premium Electronics Store in Kenya";
+  const siteTitle = "Khalid Electronics | Best Electronics Store in Kenya";
   const fullTitle = title ? `${title}` : siteTitle;
   const defaultDescription =
-    "Shop the latest smartphones, laptops, tablets, and electronics in Kenya. Best prices on iPhone, Samsung, MacBook and more with warranty and fast delivery in Nairobi.";
+    "Shop smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi.";
   const metaDescription = description || defaultDescription;
 
   // Auto-generate canonical URL from current location if not provided
@@ -51,11 +51,18 @@ export default function SEO({
       <meta name="author" content="Khalid Electronics" />
       <meta name="robots" content={robotsContent} />
 
-      {jsonLdSchema && (
-        <script type="application/ld+json">
-          {JSON.stringify(jsonLdSchema)}
-        </script>
-      )}
+      <link rel="alternate" hrefLang="en-KE" href={canonicalUrl} />
+      <link rel="alternate" hrefLang="en" href={canonicalUrl} />
+      <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />
+
+      {jsonLdSchema &&
+        (Array.isArray(jsonLdSchema) ? jsonLdSchema : [jsonLdSchema]).map(
+          (schema, i) => (
+            <script key={i} type="application/ld+json">
+              {JSON.stringify(schema)}
+            </script>
+          ),
+        )}
     </Helmet>
   );
 }

@@ -241,7 +241,7 @@ export default function ProductDetail() {
   return (
     <div className="bg-white pb-16">
       <SEO
-        title={`${product.name} | Khalid Electronics`}
+        title={`${product.name.length > 40 ? product.name.substring(0, 37).trim() + "..." : product.name} | Khalid Electronics`}
         description={
           product.short_description ||
           product.long_description ||
@@ -249,18 +249,8 @@ export default function ProductDetail() {
         }
         url={`https://khalidelectronics.co.ke/product/${product.slug}`}
         image={mainImage}
+        jsonLdSchema={[productSchema, breadcrumbSchema]}
       />
-
-      {!loading && product && displayPrice && displayPrice > 0 && (
-        <>
-          <script type="application/ld+json">
-            {JSON.stringify(productSchema)}
-          </script>
-          <script type="application/ld+json">
-            {JSON.stringify(breadcrumbSchema)}
-          </script>
-        </>
-      )}
 
       <div className="bg-[#f4f5f8] py-4 border-b border-gray-200 mb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-xs text-gray-500 uppercase tracking-wider">

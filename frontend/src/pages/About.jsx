@@ -2,11 +2,30 @@ import { Link } from "react-router-dom";
 import SEO from "../components/common/SEO";
 
 export default function About() {
+  const aboutSchema = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: "About Khalid Electronics",
+    url: "https://khalidelectronics.co.ke/about",
+    mainEntity: {
+      "@type": "Organization",
+      name: "Khalid Electronics",
+      url: "https://khalidelectronics.co.ke",
+      foundingDate: "2020",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Nairobi",
+        addressCountry: "KE",
+      },
+    },
+  };
+
   return (
     <>
       <SEO
-        title="About Us - Khalid Electronics | Your Trusted Electronics Store in Kenya"
-        description="Learn about Khalid Electronics, your trusted source for quality, affordable smartphones and electronics in Nairobi. We specialize in genuine devices with personalized customer service and competitive pricing."
+        title="About Us | Khalid Electronics | Your Trusted Store"
+        description="Learn about Khalid Electronics - Nairobi's trusted electronics store. We offer smartphones, laptops & tablets at the best prices with warranty & fast delivery."
+        jsonLdSchema={aboutSchema}
       />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">

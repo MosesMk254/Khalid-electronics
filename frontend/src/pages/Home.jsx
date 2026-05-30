@@ -192,12 +192,99 @@ function Home() {
     );
   }
 
+  const homeSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://khalidelectronics.co.ke/#organization",
+        name: "Khalid Electronics",
+        url: "https://khalidelectronics.co.ke",
+        logo: {
+          "@type": "ImageObject",
+          url: "https://khalidelectronics.co.ke/logo.png",
+        },
+        sameAs: [
+          "https://www.facebook.com/khalidelectronics",
+          "https://www.instagram.com/khalidelectronics",
+        ],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          areaServed: "KE",
+          availableLanguage: "English",
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://khalidelectronics.co.ke/#website",
+        url: "https://khalidelectronics.co.ke",
+        name: "Khalid Electronics",
+        publisher: {
+          "@id": "https://khalidelectronics.co.ke/#organization",
+        },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate:
+              "https://khalidelectronics.co.ke/search?q={search_term_string}",
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "Store",
+        "@id": "https://khalidelectronics.co.ke/#store",
+        name: "Khalid Electronics",
+        description:
+          "Shop smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi.",
+        url: "https://khalidelectronics.co.ke",
+        logo: "https://khalidelectronics.co.ke/logo.png",
+        image: "https://khalidelectronics.co.ke/og-image.jpg",
+        priceRange: "KSh",
+        currenciesAccepted: "KES",
+        paymentAccepted: "Cash, M-Pesa, Credit Card",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Nairobi",
+          addressCountry: "KE",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: -1.2921,
+          longitude: 36.8219,
+        },
+        areaServed: {
+          "@type": "Country",
+          name: "Kenya",
+        },
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ],
+            opens: "08:00",
+            closes: "18:00",
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="bg-white">
       <SEO
-        title="Khalid Electronics - Premium Electronics Store in Kenya | Smartphones, Laptops & More"
-        description="Shop the latest smartphones, laptops, tablets, cameras and electronics in Kenya. Best prices on iPhone, Samsung, MacBook and more with warranty and fast delivery in Nairobi. Trusted electronics store since 2020."
+        title="Khalid Electronics | Best Electronics Store in Kenya"
+        description="Shop smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi."
         url="https://khalidelectronics.co.ke"
+        jsonLdSchema={homeSchema}
       />
 
       <h1 className="sr-only">

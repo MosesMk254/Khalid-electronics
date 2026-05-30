@@ -29,11 +29,30 @@ export default function Blog() {
     );
   }
 
+  const blogSchema = {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Khalid Electronics Tech Blog",
+    description:
+      "Latest tech news, product reviews & buying guides from Kenya's electronics experts. Get insights on smartphones, laptops, gadgets & more.",
+    url: "https://khalidelectronics.co.ke/blog",
+    publisher: {
+      "@type": "Organization",
+      name: "Khalid Electronics",
+      url: "https://khalidelectronics.co.ke",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://khalidelectronics.co.ke/logo.png",
+      },
+    },
+  };
+
   return (
     <>
       <SEO
-        title="Tech Blog - Latest News, Reviews & Guides | Khalid Electronics"
-        description="Stay updated with the latest technology news, product reviews, buying guides, and tech tips from Khalid Electronics. Expert insights on smartphones, laptops, and electronics in Kenya."
+        title="Kenya Tech Blog - News & Reviews | Khalid Electronics"
+        description="Latest tech news, product reviews & buying guides from Kenya's electronics experts. Get insights on smartphones, laptops, gadgets & more."
+        jsonLdSchema={blogSchema}
       />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
