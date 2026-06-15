@@ -278,17 +278,57 @@ function Home() {
     ],
   };
 
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Are your smartphones and laptops genuine and brand new?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. We sell genuine products sourced from trusted suppliers. Most smartphones, laptops and Apple and Samsung devices are brand new and sealed, and any ex-uk used items are clearly labelled so you always know exactly what you are buying.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Do your products come with a warranty?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "All new products come with a manufacturer or store warranty. Warranty length varies by brand and item, and the details are shown on each product page before you shop and check out.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How fast is delivery in Kenya?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "We offer fast delivery across Nairobi and the rest of Kenya. Orders within Nairobi are typically delivered the same or next day, while deliveries to other towns usually arrive within a few working days.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How can I get help choosing a product?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Our team is available via WhatsApp, phone and email to help you choose the right smartphone, laptop or accessory. Visit our store at Jamia Mall in Nairobi or shop now online and we will guide you every step of the way.",
+        },
+      },
+    ],
+  };
+
   return (
     <div className="bg-white">
       <SEO
-        title="Khalid Electronics | Best Electronics Store in Kenya"
-        description="Shop smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi."
+        title="Shop Smartphones, Laptops, Samsung & Apple | Khalid Electronics Kenya"
+        description="Shop smartphones, laptops & tablets in Kenya. Best prices on Apple, Samsung, iPhone & MacBook with warranty & fast delivery in Nairobi."
         url="https://khalidelectronics.co.ke"
-        jsonLdSchema={homeSchema}
+        jsonLdSchema={[homeSchema, faqSchema]}
       />
 
       <h1 className="sr-only">
-        Khalid Electronics - Premium Electronics Store in Kenya
+        Shop Smartphones, Laptops, Samsung &amp; Apple Products in Kenya |
+        Khalid Electronics Store
       </h1>
 
       <section className="w-full bg-[#f4f5f8] border-b border-gray-200 overflow-hidden">
@@ -494,6 +534,121 @@ function Home() {
           </div>
         </section>
       )}
+
+      <section className="bg-gray-50 border-t border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+          <div className="max-w-4xl">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+              Shop Smartphones, Laptops &amp; Electronics in Kenya
+            </h2>
+            <p className="text-gray-600 leading-relaxed mb-4">
+              Khalid Electronics is a trusted electronics store in Nairobi,
+              Kenya, where you can shop the latest smartphones, laptops, tablets
+              and accessories at competitive prices. From flagship Apple and
+              Samsung devices to affordable everyday phones and computers, our
+              online store brings genuine products and brand-new stock straight
+              to your doorstep across Kenya. Every order is backed by a
+              manufacturer warranty, fast delivery and friendly customer
+              support, so you can shop now with complete confidence.
+            </p>
+            <p className="text-gray-600 leading-relaxed">
+              Whether you are upgrading to a new iPhone, picking up a powerful
+              MacBook or business laptop, or looking for budget-friendly ex-uk
+              used devices, our team helps you find the right product for your
+              needs and budget. We keep our catalogue fresh with new arrivals
+              every week, covering smartphones, laptops, tablets, cameras and a
+              wide range of tech accessories.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">
+                Apple Store in Kenya
+              </h3>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Discover the full Apple line-up at the Khalid Apple store —
+                iPhone, iPad, MacBook and accessories. Shop brand-new, sealed
+                Apple products with warranty and enjoy fast, reliable delivery
+                anywhere in Kenya.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">
+                Samsung Hub
+              </h3>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Our Samsung hub stocks the newest Galaxy smartphones, tablets
+                and wearables. Compare the latest Samsung products side by side
+                and shop the model that fits your lifestyle at the best price in
+                Nairobi.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 mb-2">
+                Laptops &amp; Computers
+              </h3>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Find laptops for work, study and gaming from leading brands.
+                Whether you need a lightweight ultrabook or a high-performance
+                machine, our store has new and ex-uk used laptops to match every
+                budget.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-6 max-w-4xl">
+              <div>
+                <h3 className="text-base font-semibold text-gray-900 mb-1">
+                  Are your smartphones and laptops genuine and brand new?
+                </h3>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Yes. We sell genuine products sourced from trusted suppliers.
+                  Most smartphones, laptops and Apple and Samsung devices are
+                  brand new and sealed, and any ex-uk used items are clearly
+                  labelled so you always know exactly what you are buying.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-gray-900 mb-1">
+                  Do your products come with a warranty?
+                </h3>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  All new products come with a manufacturer or store warranty.
+                  Warranty length varies by brand and item, and the details are
+                  shown on each product page before you shop and check out.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-gray-900 mb-1">
+                  How fast is delivery in Kenya?
+                </h3>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  We offer fast delivery across Nairobi and the rest of Kenya.
+                  Orders within Nairobi are typically delivered the same or next
+                  day, while deliveries to other towns usually arrive within a
+                  few working days.
+                </p>
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-gray-900 mb-1">
+                  How can I get help choosing a product?
+                </h3>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Our team is available via WhatsApp, phone and email to help you
+                  choose the right smartphone, laptop or accessory. Visit our
+                  store at Jamia Mall in Nairobi or shop now online and we will
+                  guide you every step of the way.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
