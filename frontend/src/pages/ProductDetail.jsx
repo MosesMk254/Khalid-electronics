@@ -352,14 +352,8 @@ export default function ProductDetail() {
                 0 && (
                 <>
                   <span className="text-sm text-gray-400">|</span>
-                  <span
-                    className={`text-sm font-medium ${(selectedVariant?.stock_quantity || product.total_stock || 0) > 10 ? "text-green-600" : "text-orange-600"}`}
-                  >
-                    {(selectedVariant?.stock_quantity ||
-                      product.total_stock ||
-                      0) > 10
-                      ? "In Stock"
-                      : `Only ${selectedVariant?.stock_quantity || product.total_stock} left`}
+                  <span className="text-sm font-medium text-green-600">
+                    In Stock
                   </span>
                 </>
               )}
@@ -445,7 +439,7 @@ export default function ProductDetail() {
                   >
                     {selectedVariant
                       ? selectedVariant.stock_quantity > 0
-                        ? `In Stock (${selectedVariant.stock_quantity} units)`
+                        ? "In Stock"
                         : "Out of Stock"
                       : "Please select an option"}
                   </span>
@@ -903,8 +897,7 @@ export default function ProductDetail() {
                             Selected: {selectedVariant.name}
                             {selectedVariant.stock_quantity > 0 ? (
                               <span className="ml-2 text-green-600">
-                                ✓ In Stock ({selectedVariant.stock_quantity}{" "}
-                                available)
+                                ✓ In Stock
                               </span>
                             ) : (
                               <span className="ml-2 text-red-600">
@@ -948,7 +941,7 @@ export default function ProductDetail() {
                     const maxStock = selectedVariant.stock_quantity;
                     if (value > maxStock) {
                       setQuantity(maxStock);
-                      setStockWarning(`Max available is ${maxStock}`);
+                      setStockWarning("Maximum quantity reached");
                     } else {
                       setQuantity(Math.max(1, value));
                       setStockWarning("");
@@ -963,7 +956,7 @@ export default function ProductDetail() {
                     if (!selectedVariant) return;
                     const maxStock = selectedVariant.stock_quantity;
                     if (quantity >= maxStock) {
-                      setStockWarning(`Max available is ${maxStock}`);
+                      setStockWarning("Maximum quantity reached");
                     } else {
                       setQuantity((q) => q + 1);
                     }

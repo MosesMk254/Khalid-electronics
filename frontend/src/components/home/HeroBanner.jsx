@@ -17,11 +17,11 @@ function HeroSlider() {
     if (slides.length === 0) {
       fetchSlides();
     } else if (slides.length > 0 && slides[0]?.image_url) {
-      // Preload first hero image for faster LCP (mobile-first)
+      // Preload first hero image for faster LCP (mobile-first with smaller size)
       const link = document.createElement("link");
       link.rel = "preload";
       link.as = "image";
-      link.href = `${slides[0].image_url}?w=250&q=60`;
+      link.href = `${slides[0].image_url}?w=200&q=50&format=webp`;
       link.fetchPriority = "high";
       link.media = "(max-width: 640px)";
       document.head.appendChild(link);
@@ -30,7 +30,7 @@ function HeroSlider() {
       const linkDesktop = document.createElement("link");
       linkDesktop.rel = "preload";
       linkDesktop.as = "image";
-      linkDesktop.href = `${slides[0].image_url}?w=600&q=70`;
+      linkDesktop.href = `${slides[0].image_url}?w=500&q=65&format=webp`;
       linkDesktop.fetchPriority = "high";
       linkDesktop.media = "(min-width: 641px)";
       document.head.appendChild(linkDesktop);
@@ -70,7 +70,7 @@ function HeroSlider() {
 
   if (loading || slides.length === 0) {
     return (
-      <div className="min-h-[400px] sm:min-h-[450px] md:min-h-[520px] animate-pulse" />
+      <div className="min-h-[350px] sm:min-h-[400px] md:min-h-[480px] bg-gradient-to-r from-gray-100 to-gray-200 animate-pulse" />
     );
   }
 
@@ -133,16 +133,16 @@ function HeroSlider() {
             style={{ contain: "layout" }}
           >
             <img
-              src={`${slide.image_url}?w=250&q=60`}
+              src={`${slide.image_url}?w=200&q=50&format=webp`}
               alt={slide.title}
-              width="250"
-              height="250"
-              srcSet={`${slide.image_url}?w=250&q=60 250w, ${slide.image_url}?w=400&q=65 400w, ${slide.image_url}?w=600&q=70 600w`}
-              sizes="(max-width: 640px) 250px, (max-width: 768px) 400px, 600px"
+              width="200"
+              height="200"
+              srcSet={`${slide.image_url}?w=200&q=50&format=webp 200w, ${slide.image_url}?w=350&q=60&format=webp 350w, ${slide.image_url}?w=500&q=65&format=webp 500w`}
+              sizes="(max-width: 640px) 200px, (max-width: 768px) 350px, 500px"
               loading={index === 0 ? "eager" : "lazy"}
               fetchPriority={index === 0 ? "high" : "low"}
               decoding={index === 0 ? "sync" : "async"}
-              className="max-w-full h-auto object-contain drop-shadow-2xl max-h-[250px] sm:max-h-[300px] md:max-h-[450px] lg:max-h-[500px]"
+              className="max-w-full h-auto object-contain drop-shadow-2xl max-h-[200px] sm:max-h-[280px] md:max-h-[420px] lg:max-h-[480px]"
               style={{ aspectRatio: "1/1" }}
             />
           </div>

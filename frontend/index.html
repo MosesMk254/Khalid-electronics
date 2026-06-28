@@ -2,31 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link
-      rel="icon"
-      type="image/png"
-      href="/frontend/src/assets/Khalid-logo.png"
-    />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"
-    />
+    <link rel="icon" type="image/png" href="/khalid-logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Shop smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi."
+      content="Shop new smartphones, laptops, tablets & Apple products in Kenya. Best Samsung store & electronics shop in Nairobi. iPhone, MacBook with warranty & fast delivery."
     />
     <meta name="theme-color" content="#1a1a2e" />
-    <title>Khalid Electronics | Best Electronics Store in Kenya</title>
+    <title>Shop Smartphones, Laptops & Apple Products | Samsung Store Kenya | Khalid Electronics</title>
 
-    <link rel="preconnect" href="https://khalidelectronics.co.ke" crossorigin />
+    <!-- Critical resource hints -->
+    <link rel="preconnect" href="https://khalidelectronics.co.ke" />
     <link rel="dns-prefetch" href="https://khalidelectronics.co.ke" />
-    <link rel="preconnect" href="https://accounts.google.com" crossorigin />
+    <link rel="preconnect" href="https://accounts.google.com" />
     <link rel="dns-prefetch" href="https://accounts.google.com" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Preload critical API endpoints -->
+    <link
+      rel="preload"
+      href="https://khalidelectronics.co.ke/api/products"
+      as="fetch"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="https://khalidelectronics.co.ke/api/categories"
+      as="fetch"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="https://khalidelectronics.co.ke/api/hero-slides"
+      as="fetch"
+      crossorigin
+    />
 
     <style>
+      /* Minimal critical CSS - only loader and performance hints */
       * {
         font-display: swap;
       }
@@ -46,23 +58,62 @@
         border: 3px solid #e5e7eb;
         border-top-color: #1f2937;
         border-radius: 50%;
-        animation: spin 1s linear infinite;
+        animation: spin 0.8s linear infinite;
+        will-change: transform;
       }
       @keyframes spin {
         to {
           transform: rotate(360deg);
         }
       }
-      /* Critical image optimization */
+      /* Performance hint for images */
       img {
         max-width: 100%;
         height: auto;
+      }
+      /* Prevent layout shift */
+      body {
+        margin: 0;
+        overflow-x: hidden;
+      }
+
+      /* Critical above-the-fold styles for faster FCP */
+      .hero-skeleton {
+        min-height: 400px;
+        background: linear-gradient(
+          90deg,
+          #f0f0f0 25%,
+          #e0e0e0 50%,
+          #f0f0f0 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      /* Optimize initial render */
+      @media (max-width: 640px) {
+        .hero-skeleton {
+          min-height: 400px;
+        }
       }
     </style>
 
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
   </head>
   <body>
     <div id="root">
@@ -73,47 +124,73 @@
 
     <noscript>
       <main>
+        <h1>Shop Smartphones, Laptops & Apple Products | Samsung Store Kenya | Khalid Electronics</h1>
         <p>
-          <strong>Khalid Electronics | Best Electronics Store in Kenya</strong>
-        </p>
-        <p>
-          Shop smartphones, laptops, tablets &amp; electronics in Kenya. Best
-          prices on iPhone, Samsung, MacBook with warranty &amp; fast delivery
-          in Nairobi.
+          Welcome to Khalid Electronics, your trusted electronics store in Nairobi, Kenya. Shop new smartphones, laptops, tablets, and Apple products with warranty and fast delivery across Kenya.
         </p>
         <nav>
+          <h2>Shop Our Products</h2>
           <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/shop">Shop All Electronics</a></li>
-            <li><a href="/category/smartphones">Smartphones</a></li>
-            <li><a href="/category/laptops">Laptops</a></li>
-            <li><a href="/category/tablets">Tablets</a></li>
-            <li><a href="/category/cameras">Cameras</a></li>
-            <li><a href="/blog">Tech Blog</a></li>
-            <li><a href="/about">About Us</a></li>
+            <li><a href="/">Home - Shop Electronics Kenya</a></li>
+            <li><a href="/shop">Shop All New Electronics &amp; Products</a></li>
+            <li><a href="/category/smartphones">Smartphones - Samsung, Apple iPhone</a></li>
+            <li><a href="/category/laptops">Laptops - Apple MacBook, HP, Dell</a></li>
+            <li><a href="/category/tablets">Tablets - iPad, Samsung Galaxy Tab</a></li>
+            <li><a href="/category/cameras">Cameras &amp; Accessories</a></li>
+            <li><a href="/blog">Tech Blog &amp; News</a></li>
+            <li><a href="/about">About Our Store</a></li>
             <li><a href="/contact">Contact Us</a></li>
           </ul>
         </nav>
         <section>
-          <h2>Why Shop at Khalid Electronics?</h2>
+          <h2>Why Shop at Khalid Electronics Store?</h2>
+          <p>Khalid Electronics is Kenya's premier electronics store offering new and ex-UK used smartphones, laptops, and tablets. We specialize in Apple products, Samsung devices, and other top brands.</p>
           <ul>
-            <li>Genuine products with manufacturer warranty</li>
-            <li>Fast delivery across Nairobi and Kenya</li>
-            <li>Competitive prices on all electronics</li>
+            <li>Shop genuine Apple products - iPhone, MacBook, iPad with warranty</li>
+            <li>Samsung store - Latest Samsung Galaxy smartphones and tablets</li>
+            <li>New laptops from HP, Dell, Lenovo, and Apple MacBook</li>
+            <li>Fast delivery across Nairobi and all of Kenya</li>
+            <li>Competitive prices on all electronics and products</li>
             <li>Expert customer support via WhatsApp, phone and email</li>
-            <li>Located at Jamia Mall, Nairobi</li>
+            <li>Physical store located in Nairobi for in-person shopping</li>
+            <li>Secure payment options including M-Pesa</li>
           </ul>
         </section>
         <section>
-          <h2>Popular Categories</h2>
+          <h2>Shop Popular Products &amp; Categories</h2>
+          <h3>Smartphones</h3>
           <p>
-            Smartphones (iPhone, Samsung, Tecno), Laptops (MacBook, HP, Dell,
-            Lenovo), Tablets (iPad, Samsung Tab), Cameras &amp; Accessories
+            Shop the latest smartphones including Apple iPhone 15, iPhone 14, Samsung Galaxy S24, Samsung Galaxy A series, Tecno, Infinix, and more. All new smartphones come with manufacturer warranty and fast delivery in Kenya.
+          </p>
+          <h3>Laptops</h3>
+          <p>
+            Browse our laptop collection featuring Apple MacBook Pro, MacBook Air, HP Pavilion, Dell Inspiron, Lenovo ThinkPad, and gaming laptops. Perfect for students, professionals, and businesses in Nairobi and Kenya.
+          </p>
+          <h3>Tablets</h3>
+          <p>
+            Find Apple iPad, Samsung Galaxy Tab, and other tablets. Shop new tablets with warranty, competitive prices, and fast delivery across Kenya.
+          </p>
+          <h3>Apple Store Kenya</h3>
+          <p>
+            Khalid Electronics is your trusted Apple store in Kenya. Shop genuine Apple products including iPhone, MacBook, iPad, AirPods, and Apple accessories with warranty.
+          </p>
+          <h3>Samsung Hub</h3>
+          <p>
+            Official Samsung store in Nairobi. Shop Samsung Galaxy smartphones, Samsung laptops, Samsung tablets, and Samsung accessories. New Samsung products with warranty.
+          </p>
+        </section>
+        <section>
+          <h2>Visit Our Electronics Store in Nairobi</h2>
+          <p>
+            Shop online or visit our physical store in Nairobi, Kenya. Experience our wide range of electronics, expert advice, and excellent customer service. We offer same-day delivery in Nairobi and fast shipping across Kenya.
+          </p>
+          <p>
+            Khalid Electronics - Your trusted partner for smartphones, laptops, tablets, and Apple products in Kenya. Shop now for the best prices and genuine products with warranty.
           </p>
         </section>
         <footer>
           <p>
-            Khalid Electronics &mdash; Nairobi, Kenya | khalidelectronics.co.ke
+            Khalid Electronics - Electronics Store Nairobi, Kenya | Shop Smartphones, Laptops, Apple Products, Samsung | khalidelectronics.co.ke
           </p>
         </footer>
       </main>

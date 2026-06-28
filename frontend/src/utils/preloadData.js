@@ -68,13 +68,15 @@ const processPreloadQueue = async () => {
 export const warmCache = () => {
   if (typeof window === "undefined") return;
 
+  // Start preloading immediately, don't wait for DOMContentLoaded
+  preloadCriticalData();
+
+  // Delay secondary data until after initial render
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
-      preloadCriticalData();
-      preloadSecondaryData();
+      setTimeout(preloadSecondaryData, 100);
     });
   } else {
-    preloadCriticalData();
-    preloadSecondaryData();
+    setTimeout(preloadSecondaryData, 100);
   }
 };

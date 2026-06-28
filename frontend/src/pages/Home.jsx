@@ -281,15 +281,11 @@ function Home() {
   return (
     <div className="bg-white">
       <SEO
-        title="Khalid Electronics | Best Electronics Store in Kenya"
-        description="Shop smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi."
+        title="Shop Smartphones, Laptops & Apple Products | Samsung Kenya"
+        description="Shop new smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook, Apple products with warranty & fast delivery in Nairobi. Trusted electronics store."
         url="https://khalidelectronics.co.ke"
         jsonLdSchema={homeSchema}
       />
-
-      <h1 className="sr-only">
-        Khalid Electronics - Premium Electronics Store in Kenya
-      </h1>
 
       <section className="w-full bg-[#f4f5f8] border-b border-gray-200 overflow-hidden">
         <div className="max-w-7xl mx-auto px-0 sm:px-4 lg:px-8 relative">
@@ -494,6 +490,83 @@ function Home() {
           </div>
         </section>
       )}
+
+      <section className="bg-gradient-to-b from-white to-gray-50 py-16 border-t border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <span className="inline-block px-4 py-1.5 bg-accent-500/10 text-accent-500 text-xs font-bold uppercase tracking-wider rounded-full mb-4">
+              Trusted Brands
+            </span>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Shop Premium Electronics from Top Brands
+            </h2>
+            <p className="text-gray-600 max-w-3xl mx-auto text-lg">
+              Discover authentic smartphones, laptops, tablets and accessories from the world's leading technology brands. All products come with warranty and fast delivery across Kenya.
+            </p>
+          </div>
+
+          {brands.length > 0 ? (
+            <div className="flex flex-wrap gap-2.5 justify-center">
+              {brands.slice(0, 20).map((brand) => (
+                <Link
+                  key={brand.id}
+                  to={`/shop?q=${brand.name}`}
+                  className="bg-primary-900 hover:bg-accent-500 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 shadow-sm"
+                  aria-label={`Shop ${brand.name} products`}
+                >
+                  {brand.logo ? (
+                    <>
+                      <img
+                        src={brand.logo}
+                        alt={`${brand.name} logo`}
+                        className="h-4 w-4 object-contain filter brightness-0 invert inline mr-2"
+                        loading="lazy"
+                      />
+                      <span>{brand.name}</span>
+                    </>
+                  ) : (
+                    <span>{brand.name}</span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2.5 justify-center">
+              {[
+                "Apple",
+                "Samsung",
+                "HP",
+                "Dell",
+                "Lenovo",
+                "Xiaomi",
+                "Google Pixel",
+                "Tecno",
+                "Infinix",
+                "Oppo",
+                "Vivo",
+                "OnePlus",
+                "Asus",
+                "Acer",
+                "MSI",
+                "Razer",
+                "Sony",
+                "LG",
+                "Huawei",
+                "Nokia",
+              ].map((brand, index) => (
+                <Link
+                  key={index}
+                  to={`/shop?q=${brand}`}
+                  className="bg-primary-900 hover:bg-accent-500 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 shadow-sm"
+                  aria-label={`Shop ${brand} products`}
+                >
+                  {brand}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

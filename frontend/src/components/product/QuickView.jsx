@@ -644,7 +644,7 @@ export default function QuickView({ product, onClose }) {
                     const max =
                       selectedVariant?.stock_quantity || product.stock_quantity;
                     if (quantity < max) setQuantity(quantity + 1);
-                    else setStockWarning(`Only ${max} units available`);
+                    else setStockWarning("Maximum quantity reached");
                   }}
                   className="px-4 py-2 text-gray-600 hover:text-accent-500 font-bold"
                 >

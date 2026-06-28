@@ -56,36 +56,61 @@ export default defineConfig({
       output: {
         manualChunks: (id) => {
           if (id.includes("node_modules")) {
-            // Split React separately for better caching
-            if (id.includes("react") || id.includes("react-dom")) {
+            // React core (highest priority - must be first)
+            if (
+              id.includes("react/") ||
+              id.includes("react-dom/") ||
+              id.includes("scheduler")
+            ) {
               return "react-vendor";
             }
+            // Router (needed early)
             if (id.includes("react-router")) {
               return "router";
             }
+            // OAuth (defer - only needed for login)
+            if (id.includes("@react-oauth") || id.includes("google-auth")) {
+              return "oauth";
+            }
+            // Helmet (defer - SEO only)
+            if (id.includes("react-helmet")) {
+              return "seo";
+            }
+            // Editor (defer - only for admin/blog)
             if (id.includes("react-quill") || id.includes("quill")) {
               return "editor";
             }
-            if (
-              id.includes("/src/components/admin/") ||
-              id.includes("/src/pages/Admin")
-            ) {
-              return "admin";
+            // HTTP client (needed early)
+            if (id.includes("axios")) {
+              return "http";
             }
-            // Other vendor libraries
+            // Other vendor libraries (catch-all)
             return "vendor";
           }
         },
-        chunkFileNames: "assets/[name]-[hash].js",
-        entryFileNames: "assets/[name]-[hash].js",
-        assetFileNames: "assets/[name]-[hash].[ext]",
+        chunkFileNames: "assets/js/[name]-[hash].js",
+        entryFileNames: "assets/js/[name]-[hash].js",
+        assetFileNames: (assetInfo) => {
+          const info = assetInfo.name.split(".");
+          const ext = info[info.length - 1];
+          if (/\.(png|jpe?g|svg|gif|webp|avif|ico)$/i.test(assetInfo.name)) {
+            return `assets/img/[name]-[hash].${ext}`;
+          }
+          if (/\.(woff2?|eot|ttf|otf)$/i.test(assetInfo.name)) {
+            return `assets/fonts/[name]-[hash].${ext}`;
+          }
+          if (/\.css$/i.test(assetInfo.name)) {
+            return `assets/css/[name]-[hash].${ext}`;
+          }
+          return `assets/[name]-[hash].${ext}`;
+        },
       },
     },
-    chunkSizeWarningLimit: 400,
+    chunkSizeWarningLimit: 300,
     reportCompressedSize: false,
     target: "es2020",
-    cssCodeSplit: false,
-    assetsInlineLimit: 8192,
+    cssCodeSplit: true,
+    assetsInlineLimit: 2048,
   },
   optimizeDeps: {
     include: ["react", "react-dom", "react-router-dom", "axios"],

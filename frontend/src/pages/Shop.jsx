@@ -248,8 +248,8 @@ export default function Shop() {
   return (
     <div className="bg-white min-h-screen pb-16 text-gray-900">
       <SEO
-        title="Shop Phones, Laptops & Tablets | Khalid Electronics"
-        description="Browse smartphones, laptops, tablets & cameras in Kenya. Find top brands with warranty and fast delivery. Shop now at Khalid Electronics."
+        title="Shop New Smartphones, Laptops & Apple Products | Samsung Store Kenya | Khalid Electronics"
+        description="Browse new smartphones, laptops, tablets & cameras in Kenya. Shop Samsung, Apple products with warranty and fast delivery. Best electronics store in Nairobi."
         jsonLdSchema={shopSchema}
       />
 
