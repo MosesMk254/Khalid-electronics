@@ -1,46 +1,83 @@
-import { createContext, useState, useEffect, useContext } from "react";
+import { createContext, useState, useEffect, useContext, useMemo, useCallback } from "react";
 import api from "../services/api";
 
 const CartContext = createContext();
 
+// Debounced localStorage write to prevent main thread blocking
+const debouncedLocalStorage = (() => {
+  let timeoutId = null;
+  return (key, value) => {
+    if (timeoutId) clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        console.error('localStorage write failed:', e);
+      }
+    }, 100); // Batch writes within 100ms
+  };
+})();
+
 export function CartProvider({ children }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const openCart = () => setIsCartOpen(true);
-  const closeCart = () => setIsCartOpen(false);
-
+  
+  // Lazy initialization with error handling
   const [cartItems, setCartItems] = useState(() => {
-    const saved = localStorage.getItem("khalid_cart");
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem("khalid_cart");
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      console.error('Failed to parse cart from localStorage:', e);
+      return [];
+    }
   });
+  
   const [coupon, setCoupon] = useState(null);
   const [shippingCity, setShippingCity] = useState(() => {
-    const saved = localStorage.getItem("khalid_shipping_city");
-    return saved || "nairobi";
+    try {
+      return localStorage.getItem("khalid_shipping_city") || "nairobi";
+    } catch (e) {
+      return "nairobi";
+    }
   });
+  
   const [customCityName, setCustomCityName] = useState(() => {
-    const saved = localStorage.getItem("khalid_custom_city");
-    return saved || "";
+    try {
+      return localStorage.getItem("khalid_custom_city") || "";
+    } catch (e) {
+      return "";
+    }
   });
 
+  // CRITICAL: Use debounced writes to prevent blocking
   useEffect(() => {
-    localStorage.setItem("khalid_cart", JSON.stringify(cartItems));
+    debouncedLocalStorage("khalid_cart", cartItems);
   }, [cartItems]);
 
   useEffect(() => {
-    localStorage.setItem("khalid_shipping_city", shippingCity);
+    debouncedLocalStorage("khalid_shipping_city", shippingCity);
   }, [shippingCity]);
 
   useEffect(() => {
-    localStorage.setItem("khalid_custom_city", customCityName);
+    debouncedLocalStorage("khalid_custom_city", customCityName);
   }, [customCityName]);
 
-  const cartTotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0,
+  // CRITICAL: Memoize expensive calculations
+  const cartTotal = useMemo(() => 
+    cartItems.reduce((total, item) => total + item.price * item.quantity, 0),
+    [cartItems]
   );
-  const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
+  
+  const cartCount = useMemo(() => 
+    cartItems.reduce((count, item) => count + item.quantity, 0),
+    [cartItems]
+  );
 
-  const addToCart = (product, variant = null, quantity = 1) => {
+  // OPTIMIZATION: Memoize callbacks to prevent re-renders
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+
+  const addToCart = useCallback((product, variant = null, quantity = 1) => {
     setCartItems((prevItems) => {
       const uniqueItemId = variant
         ? `${product.id}-${variant.id}`
@@ -58,9 +95,16 @@ export function CartProvider({ children }) {
       if (existingItem) {
         const newQuantity = existingItem.quantity + quantity;
         if (newQuantity > stockQuantity) {
-          alert(
-            `Cannot add more items. Maximum available quantity is ${stockQuantity}`,
-          );
+          // Use requestIdleCallback for non-critical alerts
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(() => {
+              alert(`Cannot add more items. Maximum available quantity is ${stockQuantity}`);
+            });
+          } else {
+            setTimeout(() => {
+              alert(`Cannot add more items. Maximum available quantity is ${stockQuantity}`);
+            }, 0);
+          }
           return prevItems;
         }
         return prevItems.map((item) =>
@@ -71,9 +115,15 @@ export function CartProvider({ children }) {
       }
 
       if (quantity > stockQuantity) {
-        alert(
-          `Cannot add ${quantity} items. Maximum available quantity is ${stockQuantity}`,
-        );
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(() => {
+            alert(`Cannot add ${quantity} items. Maximum available quantity is ${stockQuantity}`);
+          });
+        } else {
+          setTimeout(() => {
+            alert(`Cannot add ${quantity} items. Maximum available quantity is ${stockQuantity}`);
+          }, 0);
+        }
         return prevItems;
       }
 
@@ -99,20 +149,28 @@ export function CartProvider({ children }) {
       ];
     });
     openCart();
-  };
+  }, [openCart]);
 
-  const removeFromCart = (uniqueId) => {
+  const removeFromCart = useCallback((uniqueId) => {
     setCartItems((prev) => prev.filter((item) => item.uniqueId !== uniqueId));
-  };
+  }, []);
 
-  const updateQuantity = (uniqueId, quantity) => {
+  const updateQuantity = useCallback((uniqueId, quantity) => {
     if (quantity < 1) return;
     setCartItems((prev) =>
       prev.map((item) => {
         if (item.uniqueId === uniqueId) {
           const maxStock = item.stock_quantity || 999;
           if (quantity > maxStock) {
-            alert(`Cannot update quantity. Maximum available is ${maxStock}`);
+            if ('requestIdleCallback' in window) {
+              requestIdleCallback(() => {
+                alert(`Cannot update quantity. Maximum available is ${maxStock}`);
+              });
+            } else {
+              setTimeout(() => {
+                alert(`Cannot update quantity. Maximum available is ${maxStock}`);
+              }, 0);
+            }
             return item;
           }
           return { ...item, quantity };
@@ -120,11 +178,11 @@ export function CartProvider({ children }) {
         return item;
       }),
     );
-  };
+  }, []);
 
-  const clearCart = () => setCartItems([]);
+  const clearCart = useCallback(() => setCartItems([]), []);
 
-  const applyCouponCode = async (code) => {
+  const applyCouponCode = useCallback(async (code) => {
     try {
       const response = await api.post("/coupons/validate", {
         code,
@@ -136,32 +194,49 @@ export function CartProvider({ children }) {
       setCoupon(null);
       return { success: false, error: error.message };
     }
-  };
+  }, [cartTotal]);
 
-  const removeCoupon = () => setCoupon(null);
+  const removeCoupon = useCallback(() => setCoupon(null), []);
+
+  // CRITICAL: Memoize context value to prevent unnecessary re-renders
+  const contextValue = useMemo(() => ({
+    isCartOpen,
+    openCart,
+    closeCart,
+    cartItems,
+    cartTotal,
+    cartCount,
+    coupon,
+    shippingCity,
+    setShippingCity,
+    customCityName,
+    setCustomCityName,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    applyCouponCode,
+    removeCoupon,
+  }), [
+    isCartOpen,
+    openCart,
+    closeCart,
+    cartItems,
+    cartTotal,
+    cartCount,
+    coupon,
+    shippingCity,
+    customCityName,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    applyCouponCode,
+    removeCoupon,
+  ]);
 
   return (
-    <CartContext.Provider
-      value={{
-        isCartOpen,
-        openCart,
-        closeCart,
-        cartItems,
-        cartTotal,
-        cartCount,
-        coupon,
-        shippingCity,
-        setShippingCity,
-        customCityName,
-        setCustomCityName,
-        addToCart,
-        removeFromCart,
-        updateQuantity,
-        clearCart,
-        applyCouponCode,
-        removeCoupon,
-      }}
-    >
+    <CartContext.Provider value={contextValue}>
       {children}
     </CartContext.Provider>
   );

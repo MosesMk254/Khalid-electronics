@@ -18,7 +18,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import { CurrencyProvider } from "./context/CurrencyContext";
-import { ProductsProvider } from "./context/ProductsContext";
+import { StreamingProductsProvider } from "./context/StreamingProductsContext";
 
 import App from "./App.jsx";
 import ScrollToTop from "./components/ScrollToTop";
@@ -37,7 +37,7 @@ createRoot(document.getElementById("root")).render(
         <BrowserRouter>
           <ScrollToTop />
           <AuthProvider>
-            <ProductsProvider>
+            <StreamingProductsProvider>
               <WishlistProvider>
                 <CurrencyProvider>
                   <CartProvider>
@@ -45,7 +45,7 @@ createRoot(document.getElementById("root")).render(
                   </CartProvider>
                 </CurrencyProvider>
               </WishlistProvider>
-            </ProductsProvider>
+            </StreamingProductsProvider>
           </AuthProvider>
         </BrowserRouter>
       </GoogleOAuthProvider>

@@ -3,7 +3,7 @@ import { lazy, Suspense } from "react";
 import Layout from "./components/layout/Layout";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { ProductsProvider } from "./context/ProductsContext";
+import { StreamingProductsProvider } from "./context/StreamingProductsContext";
 
 const Home = lazy(() => import(/* webpackPrefetch: true */ "./pages/Home"));
 const Shop = lazy(() => import(/* webpackPrefetch: true */ "./pages/Shop"));

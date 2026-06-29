@@ -11,9 +11,9 @@ import CategorySidebar from "../components/home/CategorySidebar";
 import HeroSlider from "../components/home/HeroBanner";
 import PolicyRow from "../components/home/PolicyRow";
 import ProductCard from "../components/product/ProductCard";
-import CategorySection from "../components/home/CategorySection";
+import InfiniteScrollCategories from "../components/home/InfiniteScrollCategories";
 import { Link } from "react-router-dom";
-import { useProducts } from "../context/ProductsContext";
+import { useProducts } from "../context/StreamingProductsContext";
 import SEO from "../components/common/SEO";
 import {
   ProductCardSkeleton,
@@ -36,9 +36,14 @@ function Home() {
   const [laptopBrandFilter, setLaptopBrandFilter] = useState(null);
   const [tabletBrandFilter, setTabletBrandFilter] = useState(null);
   const { products, categories, loading, error } = useProducts();
-  const [brands, setBrands] = useState(() => getCachedData("brands") || []);
-  const [blogs, setBlogs] = useState(() => getCachedData("blogs") || []);
-  const [productsLoading, setProductsLoading] = useState(products.length === 0);
+  const [brands, setBrands] = useState(() => {
+    const cached = getCachedData("brands");
+    return cached?.data || [];
+  });
+  const [blogs, setBlogs] = useState(() => {
+    const cached = getCachedData("blogs");
+    return cached?.data || [];
+  });
 
   const fetchBrands = useCallback(async () => {
     return deduplicateRequest("brands", async () => {
@@ -358,24 +363,15 @@ function Home() {
         </section>
       )}
 
-      {loading || validCategories.length === 0 ? (
-        <>
-          <CategorySectionSkeleton />
-          <CategorySectionSkeleton />
-        </>
+      {loading || categories.length === 0 ? (
+        <CategorySectionSkeleton />
       ) : (
-        validCategories
-          .sort((a, b) => (a.display_order || 0) - (b.display_order || 0))
-          .map((category) => (
-            <CategorySection
-              key={category.id}
-              category={category}
-              products={products}
-              brands={brands}
-              allCategories={categories}
-              isLoading={productsLoading}
-            />
-          ))
+        <InfiniteScrollCategories
+          categories={categories}
+          products={products}
+          brands={brands}
+          allCategories={categories}
+        />
       )}
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-gray-200 hidden">
@@ -533,26 +529,10 @@ function Home() {
           ) : (
             <div className="flex flex-wrap gap-2.5 justify-center">
               {[
-                "Apple",
-                "Samsung",
-                "HP",
-                "Dell",
-                "Lenovo",
-                "Xiaomi",
-                "Google Pixel",
-                "Tecno",
-                "Infinix",
-                "Oppo",
-                "Vivo",
-                "OnePlus",
-                "Asus",
-                "Acer",
-                "MSI",
-                "Razer",
-                "Sony",
-                "LG",
-                "Huawei",
-                "Nokia",
+                "Apple", "Samsung", "HP", "Dell", "Lenovo", "Xiaomi",
+                "Google Pixel", "Tecno", "Infinix", "Oppo", "Vivo",
+                "OnePlus", "Asus", "Acer", "MSI", "Razer", "Sony",
+                "LG", "Huawei", "Nokia",
               ].map((brand, index) => (
                 <Link
                   key={index}

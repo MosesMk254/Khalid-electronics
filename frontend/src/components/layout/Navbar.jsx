@@ -38,8 +38,8 @@ export default function Navbar() {
   useEffect(() => {
     const fetchCategories = async () => {
       const cached = getCachedData("navCategories");
-      if (cached) {
-        setCategories(cached);
+      if (cached?.data) {
+        setCategories(cached.data);
         return;
       }
 
@@ -65,8 +65,8 @@ export default function Navbar() {
 
     const fetchPromoBanners = async () => {
       const cached = getCachedData("promoBanners");
-      if (cached) {
-        setPromoBanners(cached);
+      if (cached?.data) {
+        setPromoBanners(cached.data);
         return;
       }
 

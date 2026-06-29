@@ -8,7 +8,10 @@ import {
 } from "../../utils/apiCache";
 
 function HeroSlider() {
-  const [slides, setSlides] = useState(() => getCachedData("heroSlides") || []);
+  const [slides, setSlides] = useState(() => {
+    const cached = getCachedData("heroSlides");
+    return cached?.data || [];
+  });
   const [current, setCurrent] = useState(0);
   const [loading, setLoading] = useState(slides.length === 0);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -17,7 +20,6 @@ function HeroSlider() {
     if (slides.length === 0) {
       fetchSlides();
     } else if (slides.length > 0 && slides[0]?.image_url) {
-      // Preload first hero image for faster LCP (mobile-first with smaller size)
       const link = document.createElement("link");
       link.rel = "preload";
       link.as = "image";
@@ -26,7 +28,6 @@ function HeroSlider() {
       link.media = "(max-width: 640px)";
       document.head.appendChild(link);
 
-      // Desktop preload
       const linkDesktop = document.createElement("link");
       linkDesktop.rel = "preload";
       linkDesktop.as = "image";
@@ -91,7 +92,6 @@ function HeroSlider() {
                 {slide.subtitle}
               </p>
             )}
-            {/* Changed from H1 to H2 to fix multiple H1 tags issue */}
             <h2 className="text-[24px] sm:text-[28px] md:text-[36px] lg:text-[46px] xl:text-[54px] font-bold text-gray-900 leading-[1.1] mb-4 md:mb-8 tracking-tight">
               {slide.title}
             </h2>

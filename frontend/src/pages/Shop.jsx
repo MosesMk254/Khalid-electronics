@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import ProductCard from "../components/product/ProductCard";
 import ProductGrid from "../components/product/ProductGrid";
 import { Link } from "react-router-dom";
-import { useProducts } from "../context/ProductsContext";
+import { useProducts } from "../context/StreamingProductsContext";
 import api from "../services/api";
 import SEO from "../components/common/SEO";
 

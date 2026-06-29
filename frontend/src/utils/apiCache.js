@@ -1,14 +1,14 @@
 const CACHE_CONFIG = {
-  products: { key: 'khalid_products_cache', ttl: 5 * 60 * 1000 },
-  categories: { key: 'khalid_categories_cache', ttl: 5 * 60 * 1000 },
-  brands: { key: 'khalid_brands_cache', ttl: 10 * 60 * 1000 },
-  blogs: { key: 'khalid_blogs_cache', ttl: 10 * 60 * 1000 },
-  heroSlides: { key: 'khalid_hero_slides', ttl: 10 * 60 * 1000 },
-  promoBanners: { key: 'khalid_promo_banners', ttl: 10 * 60 * 1000 },
-  navCategories: { key: 'khalid_nav_categories', ttl: 10 * 60 * 1000 },
+  products: { key: 'khalid_products_cache', ttl: 30 * 60 * 1000, staleTime: 5 * 60 * 1000 }, // 30min cache, 5min fresh
+  categories: { key: 'khalid_categories_cache', ttl: 30 * 60 * 1000, staleTime: 5 * 60 * 1000 },
+  brands: { key: 'khalid_brands_cache', ttl: 60 * 60 * 1000, staleTime: 10 * 60 * 1000 }, // 1hr cache
+  blogs: { key: 'khalid_blogs_cache', ttl: 30 * 60 * 1000, staleTime: 10 * 60 * 1000 },
+  heroSlides: { key: 'khalid_hero_slides', ttl: 60 * 60 * 1000, staleTime: 10 * 60 * 1000 },
+  promoBanners: { key: 'khalid_promo_banners', ttl: 60 * 60 * 1000, staleTime: 10 * 60 * 1000 },
+  navCategories: { key: 'khalid_nav_categories', ttl: 60 * 60 * 1000, staleTime: 10 * 60 * 1000 },
 };
 
-export const getCachedData = (cacheType) => {
+export const getCachedData = (cacheType, options = {}) => {
   try {
     const config = CACHE_CONFIG[cacheType];
     if (!config) return null;
@@ -21,12 +21,18 @@ export const getCachedData = (cacheType) => {
     if (!cached) return null;
 
     const { data, timestamp } = JSON.parse(cached);
-    if (Date.now() - timestamp > config.ttl) {
+    const age = Date.now() - timestamp;
+    
+    if (age > config.ttl) {
       storage.removeItem(config.key);
       return null;
     }
 
-    return data;
+    if (age > config.staleTime && options.returnStale !== false) {
+      return { data, isStale: true };
+    }
+
+    return { data, isStale: false };
   } catch (e) {
     return null;
   }
