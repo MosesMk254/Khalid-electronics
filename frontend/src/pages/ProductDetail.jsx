@@ -401,9 +401,9 @@ export default function ProductDetail() {
               })()}
             </div>
 
-            <p className="text-gray-700 leading-relaxed mb-8 text-base">
-              {product.short_description ||
-                product.long_description ||
+            <p className="text-gray-700 leading-relaxed mb-8 text-base break-words whitespace-pre-wrap">
+              {product.long_description ||
+                product.short_description ||
                 "High-quality electronics product featuring the latest technology and premium build quality."}
             </p>
 
@@ -1088,7 +1088,7 @@ export default function ProductDetail() {
               <h3 className="text-xl font-bold text-gray-900 mb-4">
                 Product Description
               </h3>
-              <div className="text-gray-700 leading-relaxed mb-4 whitespace-pre-line">
+              <div className="text-gray-700 leading-relaxed mb-4 whitespace-pre-line break-words">
                 {product.long_description || product.short_description}
               </div>
               {(selectedVariant?.features || product.base_features) && (
@@ -1096,7 +1096,7 @@ export default function ProductDetail() {
                   <h4 className="text-lg font-bold text-gray-900 mb-3 mt-6">
                     Key Features:
                   </h4>
-                  <div className="text-gray-700 leading-relaxed whitespace-pre-line">
+                  <div className="text-gray-700 leading-relaxed whitespace-pre-line break-words">
                     {selectedVariant?.features || product.base_features}
                   </div>
                 </>

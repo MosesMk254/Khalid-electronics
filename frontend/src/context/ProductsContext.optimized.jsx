@@ -28,20 +28,39 @@ export const ProductsProvider = ({ children }) => {
   const lastFetchRef = useRef(null);
   const isFetchingRef = useRef(false);
   
+  // Check for server-injected initial data first
+  const getInitialData = () => {
+    if (typeof window !== 'undefined' && window.__INITIAL_DATA__) {
+      const { products, categories, timestamp } = window.__INITIAL_DATA__;
+      // Cache the initial data
+      if (products && products.length > 0) {
+        setCachedData("products", products);
+      }
+      if (categories && categories.length > 0) {
+        setCachedData("categories", categories);
+      }
+      return { products: products || [], categories: categories || [] };
+    }
+    return { products: [], categories: [] };
+  };
+  
+  const initialData = getInitialData();
+  
   const [products, setProducts] = useState(
-    () => getCachedData("products") || [],
+    () => initialData.products.length > 0 ? initialData.products : (getCachedData("products")?.data || []),
   );
   const [categories, setCategories] = useState(
-    () => getCachedData("categories") || [],
+    () => initialData.categories.length > 0 ? initialData.categories : (getCachedData("categories")?.data || []),
   );
 
   const cachedProducts = getCachedData("products");
   const cachedCategories = getCachedData("categories");
   const hasCache =
-    cachedProducts &&
-    cachedCategories &&
-    cachedProducts.length > 0 &&
-    cachedCategories.length > 0;
+    (products.length > 0 && categories.length > 0) ||
+    (cachedProducts?.data &&
+    cachedCategories?.data &&
+    cachedProducts.data.length > 0 &&
+    cachedCategories.data.length > 0);
 
   const [loading, setLoading] = useState(!hasCache);
   const [error, setError] = useState(null);

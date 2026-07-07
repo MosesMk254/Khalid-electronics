@@ -16,19 +16,48 @@ export const StreamingProductsProvider = ({ children }) => {
   const lastFetchRef = useRef(null);
   const isFetchingRef = useRef(false);
   
+  // Check for server-injected initial data first
+  const getInitialData = () => {
+    if (typeof window !== 'undefined' && window.__INITIAL_DATA__) {
+      const { products, categories, timestamp } = window.__INITIAL_DATA__;
+      console.log('[StreamingProductsContext] Using server-injected initial data', {
+        productsCount: products?.length || 0,
+        categoriesCount: categories?.length || 0
+      });
+      // Cache the initial data
+      if (products && products.length > 0) {
+        setCachedData("products", products);
+      }
+      if (categories && categories.length > 0) {
+        setCachedData("categories", categories);
+      }
+      return { products: products || [], categories: categories || [] };
+    }
+    return { products: [], categories: [] };
+  };
+  
+  const initialData = getInitialData();
+  
   const [categories, setCategories] = useState(() => {
+    if (initialData.categories.length > 0) {
+      return initialData.categories;
+    }
     const cached = getCachedData("categories");
     return cached?.data || [];
   });
   
   const [products, setProducts] = useState(() => {
+    if (initialData.products.length > 0) {
+      return initialData.products;
+    }
     const cached = getCachedData("products");
     return cached?.data || [];
   });
 
   const cachedProducts = getCachedData("products");
   const cachedCategories = getCachedData("categories");
-  const hasCache = cachedProducts?.data && cachedCategories?.data;
+  const hasCache = (products.length > 0 && categories.length > 0) || 
+                   (cachedProducts?.data && cachedCategories?.data);
   const isStale = cachedProducts?.isStale || cachedCategories?.isStale;
 
   const [loading, setLoading] = useState(!hasCache);
@@ -121,11 +150,21 @@ export const StreamingProductsProvider = ({ children }) => {
 
   useEffect(() => {
     const hasData = products.length > 0 && categories.length > 0;
+    const hasInitialData = typeof window !== 'undefined' && window.__INITIAL_DATA__;
+    const allProductsCount = hasInitialData ? window.__INITIAL_DATA__.allProductsCount : 0;
+    const needsFullFetch = hasInitialData && products.length < allProductsCount;
     
     if (hasData) {
       setLoading(false);
       
-      if (isStale) {
+      // If we have initial data but not all products, fetch the rest in background
+      if (needsFullFetch) {
+        console.log('[StreamingProductsContext] Fetching remaining products in background...', {
+          current: products.length,
+          total: allProductsCount
+        });
+        fetchProducts(true); // Force fetch to get all products
+      } else if (isStale) {
         Promise.all([fetchProducts(), fetchCategoriesStreaming()]);
       }
     } else {
