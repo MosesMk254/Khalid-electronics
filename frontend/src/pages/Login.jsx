@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "../components/common/SEO";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
 
@@ -66,9 +66,12 @@ export default function Login() {
 
   return (
     <>
-      <Helmet>
-        <title>Login - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="Login | Khalid Electronics"
+        description="Login to your Khalid Electronics account to manage orders and track deliveries."
+        url="https://khalidelectronics.co.ke/login"
+        noIndex={true}
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "../components/common/SEO";
 import { useAuth } from "../context/AuthContext";
 import { useCurrency } from "../context/CurrencyContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -235,9 +235,12 @@ export default function Account() {
 
   return (
     <>
-      <Helmet>
-        <title>My Account - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="My Account | Khalid Electronics"
+        description="Manage your account, orders, and addresses at Khalid Electronics Kenya."
+        url="https://khalidelectronics.co.ke/account"
+        noIndex={true}
+      />
 
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">My Dashboard</h1>

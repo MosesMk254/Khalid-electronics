@@ -1,48 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { fetchProducts, extractSEOData, fetchCategories } from './fetchProducts.js';
+import { fetchProducts, fetchCategories, fetchBlogs, extractSEOData } from './fetchProducts.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DIST_DIR = path.join(__dirname, '..', 'dist');
-const INDEX_HTML = path.join(DIST_DIR, 'index.html');
+const distDir = path.join(__dirname, '../dist');
+const templatePath = path.join(distDir, 'index.html');
 
-/**
- * Generate SEO meta tags for a product
- */
-function generateMetaTags(seoData) {
-  const { title, description, image, canonicalUrl, jsonLdSchema } = seoData;
-  
-  return `
-    <title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}">
-    <link rel="canonical" href="${canonicalUrl}">
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="product">
-    <meta property="og:title" content="${escapeHtml(title)}">
-    <meta property="og:description" content="${escapeHtml(description)}">
-    <meta property="og:url" content="${canonicalUrl}">
-    <meta property="og:image" content="${image}">
-    <meta property="og:site_name" content="Khalid Electronics">
-    
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${escapeHtml(title)}">
-    <meta name="twitter:description" content="${escapeHtml(description)}">
-    <meta name="twitter:image" content="${image}">
-    
-    <!-- JSON-LD Schema -->
-    <script type="application/ld+json">${JSON.stringify(jsonLdSchema)}</script>
-  `.trim();
-}
-
-/**
- * Escape HTML special characters
- */
 function escapeHtml(text) {
+  if (text === null || text === undefined) {
+    return '';
+  }
+  const str = String(text);
   const map = {
     '&': '&amp;',
     '<': '&lt;',
@@ -50,214 +21,277 @@ function escapeHtml(text) {
     '"': '&quot;',
     "'": '&#039;'
   };
-  return text.replace(/[&<>"']/g, m => map[m]);
+  return str.replace(/[&<>"']/g, m => map[m]);
 }
 
-/**
- * Inject SEO tags into HTML template
- */
-function injectSEOTags(html, metaTags) {
-  // Remove existing title and meta description from the template
-  html = html.replace(/<title>.*?<\/title>/i, '');
-  html = html.replace(/<meta\s+name="description"[^>]*>/i, '');
+function generateMetaTags(seo, url) {
+  const fullUrl = `https://khalidelectronics.co.ke${url}`;
   
-  // Inject new tags right after <head>
-  html = html.replace(/<head>/i, `<head>\n    ${metaTags}`);
+  return `
+    <title>${escapeHtml(seo.title)}</title>
+    <meta name="description" content="${escapeHtml(seo.description)}" />
+    <link rel="canonical" href="${fullUrl}" />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="${escapeHtml(seo.title)}" />
+    <meta property="og:description" content="${escapeHtml(seo.description)}" />
+    <meta property="og:image" content="${seo.image}" />
+    <meta property="og:url" content="${fullUrl}" />
+    <meta property="og:type" content="product" />
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(seo.title)}" />
+    <meta name="twitter:description" content="${escapeHtml(seo.description)}" />
+    <meta name="twitter:image" content="${seo.image}" />
+  `;
+}
+
+function generateProductSchema(product, seo) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "description": seo.description,
+    "image": seo.image,
+    "brand": {
+      "@type": "Brand",
+      "name": seo.brand
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": seo.price,
+      "priceCurrency": seo.currency,
+      "availability": `https://schema.org/${seo.availability}`,
+      "url": `https://khalidelectronics.co.ke/product/${product.slug}`
+    },
+    "sku": seo.sku
+  };
+}
+
+function injectSEOTags(html, metaTags, product = null, category = null) {
+  // Replace title and meta tags in head
+  html = html.replace(/<title>.*?<\/title>/i, '');
+  html = html.replace(/<meta name="description"[^>]*>/i, '');
+  html = html.replace(/<head>/i, `<head>\n${metaTags}`);
+  
+  // Inject structured data
+  if (product) {
+    const seo = extractSEOData(product);
+    const schema = generateProductSchema(product, seo);
+    const schemaScript = `\n<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n</script>`;
+    html = html.replace(/<\/head>/i, `${schemaScript}\n</head>`);
+    
+    // Inject noscript content for SEO crawlers
+    const categorySlug = product.category?.slug || 'shop';
+    const categoryName = product.category?.name || 'Shop';
+    
+    const noscriptContent = `
+    <noscript>
+      <div class="max-w-7xl mx-auto px-4 py-8">
+        <nav aria-label="Breadcrumb" class="mb-4">
+          <a href="/" class="text-blue-600 hover:underline">Home</a>
+          <span class="mx-2">/</span>
+          <a href="/shop" class="text-blue-600 hover:underline">Shop</a>
+          <span class="mx-2">/</span>
+          <a href="/category/${categorySlug}" class="text-blue-600 hover:underline">${escapeHtml(categoryName)}</a>
+          <span class="mx-2">/</span>
+          <span>${escapeHtml(product.name)}</span>
+        </nav>
+        <h2 class="text-3xl font-bold mb-4">${escapeHtml(product.name)}</h2>
+        <p class="mb-4">${escapeHtml(seo.description)}</p>
+        <div class="mb-2"><strong>Price:</strong> KES ${seo.price.toLocaleString()}</div>
+        <div class="mb-2"><strong>Category:</strong> <a href="/category/${categorySlug}" class="text-blue-600 hover:underline">${escapeHtml(categoryName)}</a></div>
+        <div class="mb-2"><strong>Brand:</strong> ${escapeHtml(seo.brand)}</div>
+        <div class="mb-2"><strong>SKU:</strong> ${escapeHtml(seo.sku)}</div>
+        <div class="mb-4"><strong>Availability:</strong> ${seo.availability === 'InStock' ? 'In Stock' : 'Out of Stock'}</div>
+        <a href="/shop" class="inline-block bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Browse All Products</a>
+      </div>
+    </noscript>`;
+    
+    html = html.replace(/<body[^>]*>/i, (match) => `${match}\n${noscriptContent}`);
+  }
+  
+  if (category) {
+    const noscriptContent = `
+    <noscript>
+      <div class="max-w-7xl mx-auto px-4 py-8">
+        <nav aria-label="Breadcrumb" class="mb-4">
+          <a href="/" class="text-blue-600 hover:underline">Home</a>
+          <span class="mx-2">/</span>
+          <a href="/shop" class="text-blue-600 hover:underline">Shop</a>
+          <span class="mx-2">/</span>
+          <span>${escapeHtml(category.name)}</span>
+        </nav>
+        <h2 class="text-2xl font-bold mb-4">${escapeHtml(category.name)}</h2>
+        <p class="mb-4">${escapeHtml(category.description || `Browse ${category.name} products`)}</p>
+        <a href="/shop" class="inline-block bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">View All Categories</a>
+      </div>
+    </noscript>`;
+    
+    html = html.replace(/<body[^>]*>/i, (match) => `${match}\n${noscriptContent}`);
+  }
   
   return html;
 }
 
-/**
- * Create directory recursively
- */
-function ensureDir(dirPath) {
-  if (!fs.existsSync(dirPath)) {
-    fs.mkdirSync(dirPath, { recursive: true });
-  }
-}
-
-/**
- * Main prerender function
- */
-async function prerender() {
-  console.log('🚀 Starting prerender process...\n');
-
-  // Check if dist exists
-  if (!fs.existsSync(DIST_DIR)) {
-    console.error('❌ Error: dist/ directory not found. Run "npm run build" first.');
-    process.exit(1);
-  }
-
-  // Check if index.html exists
-  if (!fs.existsSync(INDEX_HTML)) {
-    console.error('❌ Error: dist/index.html not found. Build may have failed.');
-    process.exit(1);
-  }
-
-  // Read the base HTML template
-  console.log('📄 Reading base HTML template...');
-  const baseHtml = fs.readFileSync(INDEX_HTML, 'utf-8');
-
-  // Fetch all products
+async function prerenderProductPages() {
+  console.log('📦 Fetching products...');
   const products = await fetchProducts();
+  console.log(`✅ Found ${products.length} products\n`);
   
-  if (!products || products.length === 0) {
-    console.error('❌ Error: No products found from API');
-    process.exit(1);
-  }
-
-  console.log(`\n📦 Generating prerendered pages for ${products.length} products...\n`);
-
+  const template = fs.readFileSync(templatePath, 'utf-8');
   let successCount = 0;
   let errorCount = 0;
-
-  // Generate a page for each product
+  
   for (const product of products) {
     try {
-      const seoData = extractSEOData(product);
-      const metaTags = generateMetaTags(seoData);
-      const productHtml = injectSEOTags(baseHtml, metaTags);
-
-      // Create product directory
-      const productDir = path.join(DIST_DIR, 'product', seoData.slug);
-      ensureDir(productDir);
-
-      // Write HTML file
-      const outputPath = path.join(productDir, 'index.html');
-      fs.writeFileSync(outputPath, productHtml, 'utf-8');
-
+      const productDir = path.join(distDir, 'product', product.slug);
+      fs.mkdirSync(productDir, { recursive: true });
+      
+      const seo = extractSEOData(product);
+      const url = `/product/${product.slug}`;
+      const metaTags = generateMetaTags(seo, url);
+      const html = injectSEOTags(template, metaTags, product);
+      
+      fs.writeFileSync(path.join(productDir, 'index.html'), html);
       successCount++;
       
-      // Log progress every 50 products
       if (successCount % 50 === 0) {
-        console.log(`  ✓ Generated ${successCount}/${products.length} pages...`);
+        console.log(`   Prerendered ${successCount}/${products.length} products...`);
       }
     } catch (error) {
+      console.error(`❌ Error prerendering ${product.name}:`, error.message);
       errorCount++;
-      console.error(`  ✗ Failed to generate page for ${product.slug}: ${error.message}`);
     }
   }
-
-  console.log(`\n✅ Prerendering complete!`);
-  console.log(`   Success: ${successCount} pages`);
+  
+  console.log(`\n✅ Prerendered ${successCount} product pages`);
   if (errorCount > 0) {
-    console.log(`   Errors: ${errorCount} pages`);
+    console.log(`⚠️  ${errorCount} errors`);
   }
-  console.log(`\n📁 Output: dist/product/<slug>/index.html`);
-  
-  // Also prerender other important pages (home, shop, categories) with initial data
-  await prerenderStaticPages(baseHtml, products, await fetchCategories());
 }
 
-/**
- * Inject initial data into HTML for instant first load
- * Prioritizes featured products to ensure homepage categories show products immediately
- */
-function injectInitialData(html, products, categories) {
-  // Separate featured and non-featured products
-  const featuredProducts = products.filter(p => p.is_featured === true);
-  const nonFeaturedProducts = products.filter(p => p.is_featured !== true);
+async function prerenderCategoryPages() {
+  console.log('\n📂 Fetching categories...');
+  const categories = await fetchCategories();
+  console.log(`✅ Found ${categories.length} categories\n`);
   
-  // Take up to 30 featured products, then fill remaining with non-featured
-  // This ensures each category has a good chance of having featured products
-  const initialProducts = [
-    ...featuredProducts.slice(0, 30),
-    ...nonFeaturedProducts.slice(0, Math.max(0, 20 - Math.min(30, featuredProducts.length)))
-  ].slice(0, 30);
+  const template = fs.readFileSync(templatePath, 'utf-8');
+  let successCount = 0;
   
-  console.log(`📊 Initial data: ${initialProducts.length} products (${featuredProducts.slice(0, 30).length} featured)`);
-  
-  const dataScript = `
-    <script id="__INITIAL_DATA__">
-      window.__INITIAL_DATA__ = {
-        products: ${JSON.stringify(initialProducts)},
-        categories: ${JSON.stringify(categories)},
-        allProductsCount: ${products.length},
-        timestamp: ${Date.now()}
+  for (const category of categories) {
+    try {
+      const categoryDir = path.join(distDir, 'category', category.slug);
+      fs.mkdirSync(categoryDir, { recursive: true });
+      
+      const title = `${category.name} - Shop Online in Kenya | Khalid Electronics`;
+      const description = category.description || 
+        `Browse ${category.name} products at Khalid Electronics. Best prices in Kenya with fast delivery and pay on delivery.`;
+      
+      const seo = {
+        title: title.length > 60 ? title.substring(0, 57) + '...' : title,
+        description: description.length > 160 ? description.substring(0, 157) + '...' : description,
+        image: category.image_url || '/khalid-logo.png'
       };
-    </script>
-  `;
+      
+      const url = `/category/${category.slug}`;
+      const metaTags = generateMetaTags(seo, url);
+      const html = injectSEOTags(template, metaTags, null, category);
+      
+      fs.writeFileSync(path.join(categoryDir, 'index.html'), html);
+      successCount++;
+    } catch (error) {
+      console.error(`❌ Error prerendering category ${category.name}:`, error.message);
+    }
+  }
   
-  // Inject before closing </head> tag
-  return html.replace('</head>', `${dataScript}</head>`);
+  console.log(`✅ Prerendered ${successCount} category pages\n`);
 }
 
-/**
- * Prerender static pages (home, shop, etc.)
- */
-async function prerenderStaticPages(baseHtml, products, categories) {
-  console.log('\n📄 Generating static pages with initial data...');
+async function prerenderBlogPages() {
+  console.log('📝 Fetching blog posts...');
+  const blogs = await fetchBlogs();
+  console.log(`✅ Found ${blogs.length} blog posts\n`);
+  
+  const template = fs.readFileSync(templatePath, 'utf-8');
+  let successCount = 0;
+  
+  for (const blog of blogs) {
+    try {
+      const blogDir = path.join(distDir, 'blog', blog.slug);
+      fs.mkdirSync(blogDir, { recursive: true });
+      
+      const title = blog.meta_title || `${blog.title} | Khalid Electronics Blog`;
+      const description = blog.meta_description || blog.excerpt || blog.content?.substring(0, 157) + '...';
+      
+      const seo = {
+        title: title.length > 60 ? title.substring(0, 57) + '...' : title,
+        description: description.length > 160 ? description.substring(0, 157) + '...' : description,
+        image: blog.featured_image || '/khalid-logo.png'
+      };
+      
+      const url = `/blog/${blog.slug}`;
+      const metaTags = generateMetaTags(seo, url);
+      const html = injectSEOTags(template, metaTags);
+      
+      fs.writeFileSync(path.join(blogDir, 'index.html'), html);
+      successCount++;
+    } catch (error) {
+      console.error(`❌ Error prerendering blog ${blog.title}:`, error.message);
+    }
+  }
+  
+  console.log(`✅ Prerendered ${successCount} blog pages\n`);
+}
+
+async function prerenderStaticPages() {
+  console.log('📄 Prerendering static pages...');
+  const template = fs.readFileSync(templatePath, 'utf-8');
   
   const staticPages = [
-    {
-      path: 'shop',
-      title: 'Shop All Electronics | Khalid Electronics',
-      description: 'Browse our complete collection of smartphones, laptops, tablets and electronics in Kenya. Best prices with warranty and fast delivery.',
-      injectData: true
-    },
-    {
-      path: 'about',
-      title: 'About Us | Khalid Electronics',
-      description: 'Learn about Khalid Electronics - Kenya\'s trusted electronics store. Quality products, genuine warranty, and excellent customer service.'
-    },
-    {
-      path: 'contact',
-      title: 'Contact Us | Khalid Electronics',
-      description: 'Get in touch with Khalid Electronics. Visit our store in Nairobi or contact us via phone, email, or WhatsApp.'
-    }
+    { path: '', title: 'Shop Smartphones, Laptops & Apple Products | Samsung Kenya', description: 'Shop smartphones, laptops & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi.' },
+    { path: 'shop', title: 'Shop All Products | Khalid Electronics', description: 'Browse all electronics products at Khalid Electronics Kenya. Smartphones, laptops, tablets and more with fast delivery.' },
+    { path: 'about', title: 'About Us | Khalid Electronics | Your Trusted Store', description: 'Learn about Khalid Electronics - Nairobi\'s trusted electronics store. We offer smartphones, laptops & tablets at the best prices with warranty & fast delivery.' },
+    { path: 'contact', title: 'Contact Us | Khalid Electronics', description: 'Get in touch with Khalid Electronics. Visit our store in Nairobi or contact us online.' },
+    { path: 'blog', title: 'Electronics Blog & Tech News | Khalid Electronics', description: 'Read the latest tech news, product reviews, and buying guides for smartphones, laptops, and electronics in Kenya.' },
+    { path: 'cart', title: 'Shopping Cart | Khalid Electronics', description: 'Review your shopping cart and proceed to checkout at Khalid Electronics Kenya.' },
+    { path: 'track-order', title: 'Track Your Order | Khalid Electronics', description: 'Track your order status and delivery information at Khalid Electronics Kenya.' }
   ];
-
+  
   for (const page of staticPages) {
     try {
-      const seoData = {
-        title: page.title,
-        description: page.description,
-        image: 'https://khalidelectronics.co.ke/og-image.jpg',
-        canonicalUrl: `https://khalidelectronics.co.ke/${page.path}`,
-        jsonLdSchema: {
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          "name": page.title,
-          "description": page.description,
-          "url": `https://khalidelectronics.co.ke/${page.path}`
-        }
-      };
+      const pageDir = path.join(distDir, page.path);
+      fs.mkdirSync(pageDir, { recursive: true });
       
-      const metaTags = generateMetaTags(seoData);
-      let pageHtml = injectSEOTags(baseHtml, metaTags);
+      const metaTags = generateMetaTags(
+        { title: page.title, description: page.description, image: '/khalid-logo.png' },
+        `/${page.path}`
+      );
+      const html = injectSEOTags(template, metaTags);
       
-      // Inject initial data for pages that need it (shop page)
-      if (page.injectData && products && categories) {
-        pageHtml = injectInitialData(pageHtml, products, categories);
-      }
-      
-      const pageDir = path.join(DIST_DIR, page.path);
-      ensureDir(pageDir);
-      
-      const outputPath = path.join(pageDir, 'index.html');
-      fs.writeFileSync(outputPath, pageHtml, 'utf-8');
-      
-      console.log(`  ✓ Generated /${page.path}${page.injectData ? ' (with initial data)' : ''}`);
+      fs.writeFileSync(path.join(pageDir, 'index.html'), html);
+      console.log(`   ✅ ${page.path}`);
     } catch (error) {
-      console.error(`  ✗ Failed to generate /${page.path}: ${error.message}`);
+      console.error(`   ❌ Error prerendering ${page.path}:`, error.message);
     }
-  }
-  
-  // Also inject data into homepage (index.html)
-  console.log('\n📄 Injecting initial data into homepage...');
-  try {
-    const indexPath = path.join(DIST_DIR, 'index.html');
-    let indexHtml = fs.readFileSync(indexPath, 'utf-8');
-    indexHtml = injectInitialData(indexHtml, products, categories);
-    fs.writeFileSync(indexPath, indexHtml, 'utf-8');
-    console.log('  ✓ Homepage updated with initial data');
-  } catch (error) {
-    console.error('  ✗ Failed to update homepage:', error.message);
   }
 }
 
-// Run prerender
-prerender().catch(error => {
-  console.error('\n❌ Prerender failed:', error.message);
-  process.exit(1);
-});
+async function main() {
+  console.log('🚀 Starting prerendering...\n');
+  
+  try {
+    await prerenderProductPages();
+    await prerenderCategoryPages();
+    await prerenderBlogPages();
+    await prerenderStaticPages();
+    
+    console.log('\n✅ Prerendering complete!\n');
+  } catch (error) {
+    console.error('❌ Prerendering failed:', error);
+    process.exit(1);
+  }
+}
+
+main();

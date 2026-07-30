@@ -2,10 +2,12 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import SEO from "../components/common/SEO";
 import Button from "../components/common/Button";
+import ProductCard from "../components/product/ProductCard";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useCurrency } from "../context/CurrencyContext";
 import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
+import { useProducts } from "../context/StreamingProductsContext";
 import api from "../services/api";
 
 export default function ProductDetail() {
@@ -14,6 +16,7 @@ export default function ProductDetail() {
   const { addToWishlist, isInWishlist } = useWishlist();
   const { formatPrice } = useCurrency();
   const { addToRecentlyViewed } = useRecentlyViewed();
+  const { products } = useProducts();
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -1218,6 +1221,57 @@ export default function ProductDetail() {
             </div>
           )}
         </div>
+
+        {/* Related Products Section - SEO Internal Links */}
+        {product && products.length > 0 && (() => {
+          // Get related products from same category
+          const relatedProducts = products
+            .filter(p => 
+              p.id !== product.id && 
+              (p.category_id === product.category_id || p.category?.slug === product.category?.slug)
+            )
+            .slice(0, 4);
+
+          // If not enough from same category, add from other categories
+          if (relatedProducts.length < 4) {
+            const otherProducts = products
+              .filter(p => 
+                p.id !== product.id && 
+                !relatedProducts.find(rp => rp.id === p.id)
+              )
+              .slice(0, 4 - relatedProducts.length);
+            relatedProducts.push(...otherProducts);
+          }
+
+          if (relatedProducts.length === 0) return null;
+
+          return (
+            <section className="border-t border-gray-200 pt-12 mt-16">
+              <div className="flex items-center justify-between mb-8">
+                <h2 className="text-2xl font-bold text-gray-900">Related Products</h2>
+                <Link 
+                  to={`/category/${product.category?.slug || 'shop'}`}
+                  className="text-sm text-accent-500 hover:text-accent-600 font-medium uppercase tracking-wider transition-colors"
+                >
+                  View All {product.category?.name || 'Products'} →
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {relatedProducts.map((relatedProduct) => (
+                  <ProductCard key={relatedProduct.id} product={relatedProduct} />
+                ))}
+              </div>
+              <div className="mt-8 text-center">
+                <Link 
+                  to="/shop"
+                  className="inline-block bg-gray-900 hover:bg-accent-500 text-white px-8 py-3 text-sm font-bold uppercase tracking-wider transition-colors"
+                >
+                  Browse All Products
+                </Link>
+              </div>
+            </section>
+          );
+        })()}
       </main>
     </div>
   );

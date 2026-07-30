@@ -6,10 +6,16 @@ import SEO from "../components/common/SEO";
 export default function Blog() {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const blogsPerPage = 6;
 
   useEffect(() => {
     fetchBlogs();
   }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentPage]);
 
   const fetchBlogs = async () => {
     try {
@@ -52,6 +58,7 @@ export default function Blog() {
       <SEO
         title="Kenya Tech Blog - News & Reviews | Khalid Electronics"
         description="Latest tech news, product reviews & buying guides from Kenya's electronics experts. Get insights on smartphones, laptops, gadgets & more."
+        url="https://khalidelectronics.co.ke/blog"
         jsonLdSchema={blogSchema}
       />
 
@@ -78,8 +85,11 @@ export default function Blog() {
             </p>
           </div>
         ) : (
-          <div className="space-y-12">
-            {blogs.map((blog) => (
+          <>
+            <div className="space-y-12">
+              {blogs
+                .slice((currentPage - 1) * blogsPerPage, currentPage * blogsPerPage)
+                .map((blog) => (
               <Link
                 key={blog.id}
                 to={`/blog/${blog.slug}`}
@@ -167,7 +177,83 @@ export default function Blog() {
               </Link>
             ))}
           </div>
+
+          {/* Pagination */}
+          {blogs.length > blogsPerPage && (
+            <div className="flex justify-center items-center gap-2 mt-12">
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                className={`px-4 py-2 border rounded-sm font-medium transition-colors ${
+                  currentPage === 1
+                    ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                Previous
+              </button>
+
+              {Array.from({ length: Math.ceil(blogs.length / blogsPerPage) }, (_, i) => i + 1).map(page => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`px-4 py-2 border rounded-sm font-medium transition-colors ${
+                    currentPage === page
+                      ? 'bg-accent-500 text-white border-accent-500'
+                      : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(prev + 1, Math.ceil(blogs.length / blogsPerPage)))}
+                disabled={currentPage === Math.ceil(blogs.length / blogsPerPage)}
+                className={`px-4 py-2 border rounded-sm font-medium transition-colors ${
+                  currentPage === Math.ceil(blogs.length / blogsPerPage)
+                    ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                Next
+              </button>
+            </div>
+          )}
+          </>
         )}
+
+        <div className="mt-16">
+          <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
+            Shop Popular Categories
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Link to="/shop?category=brand-new-iphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">iPhones</span>
+            </Link>
+            <Link to="/shop?category=samsung-smartphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Samsung</span>
+            </Link>
+            <Link to="/shop?category=macbooks" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">MacBooks</span>
+            </Link>
+            <Link to="/shop?category=laptops" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Laptops</span>
+            </Link>
+            <Link to="/shop" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">All Products</span>
+            </Link>
+            <Link to="/about" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">About Us</span>
+            </Link>
+            <Link to="/contact" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Contact</span>
+            </Link>
+            <Link to="/track-order" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Track Order</span>
+            </Link>
+          </div>
+        </div>
       </div>
     </>
   );

@@ -1,16 +1,14 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import SEO from "../components/common/SEO";
 
 export default function Careers() {
   return (
     <div className="bg-white min-h-screen">
-      <Helmet>
-        <title>Careers - Khalid Electronics</title>
-        <meta
-          name="description"
-          content="Join our team at Khalid Electronics"
-        />
-      </Helmet>
+      <SEO
+        title="Careers & Jobs | Khalid Electronics"
+        description="Join our team at Khalid Electronics Kenya. Explore career opportunities in electronics retail."
+        url="https://khalidelectronics.co.ke/careers"
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

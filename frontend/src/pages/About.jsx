@@ -25,6 +25,7 @@ export default function About() {
       <SEO
         title="About Us | Khalid Electronics | Your Trusted Store"
         description="Learn about Khalid Electronics - Nairobi's trusted electronics store. We offer smartphones, laptops & tablets at the best prices with warranty & fast delivery."
+        url="https://khalidelectronics.co.ke/about"
         jsonLdSchema={aboutSchema}
       />
 
@@ -221,6 +222,38 @@ export default function About() {
                 prices and flexible trade-in options.
               </p>
             </div>
+          </div>
+        </div>
+
+        <div className="mb-20">
+          <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
+            Popular Categories
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Link to="/shop?category=brand-new-iphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">iPhones</span>
+            </Link>
+            <Link to="/shop?category=samsung-smartphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Samsung</span>
+            </Link>
+            <Link to="/shop?category=macbooks" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">MacBooks</span>
+            </Link>
+            <Link to="/shop?category=laptops" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Laptops</span>
+            </Link>
+            <Link to="/shop?category=airpods-and-apple-accessories" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">AirPods</span>
+            </Link>
+            <Link to="/shop?category=apple-watches" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Watches</span>
+            </Link>
+            <Link to="/shop?category=samsung-tablets" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Tablets</span>
+            </Link>
+            <Link to="/shop?category=audio" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Audio</span>
+            </Link>
           </div>
         </div>
 

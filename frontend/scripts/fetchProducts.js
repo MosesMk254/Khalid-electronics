@@ -1,193 +1,88 @@
 import https from 'https';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const API_BASE_URL = 'https://khalidelectronics.co.ke';
 
-const CACHE_FILE = path.join(__dirname, 'products-cache.json');
-const API_URL = 'https://khalidelectronics.co.ke/api/products';
-const FALLBACK_API_URL = 'http://khalidelectronics.co.ke/api/products';
-
-/**
- * Fetch all products from the API
- * Uses cached data if available and fresh (< 1 hour old)
- */
-export async function fetchProducts(forceRefresh = false) {
-  // Check cache first
-  if (!forceRefresh && fs.existsSync(CACHE_FILE)) {
-    const stats = fs.statSync(CACHE_FILE);
-    const ageInMs = Date.now() - stats.mtimeMs;
-    const oneHour = 60 * 60 * 1000;
-    
-    if (ageInMs < oneHour) {
-      console.log('📦 Using cached product data...');
-      const cached = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf-8'));
-      return cached;
-    }
-  }
-
-  console.log('🌐 Fetching products from API...');
-  
+export async function fetchProducts() {
   return new Promise((resolve, reject) => {
-    const tryFetch = (url, protocol) => {
-      protocol.get(url, (res) => {
-        let data = '';
-
-        res.on('data', (chunk) => {
-          data += chunk;
-        });
-
-        res.on('end', () => {
-          try {
-            const products = JSON.parse(data);
-            
-            if (!Array.isArray(products)) {
-              throw new Error('API did not return an array');
-            }
-
-            console.log(`✅ Fetched ${products.length} products`);
-            
-            // Cache the data
-            fs.writeFileSync(CACHE_FILE, JSON.stringify(products, null, 2));
-            console.log('💾 Cached product data');
-            
-            resolve(products);
-          } catch (error) {
-            reject(new Error(`Failed to parse API response: ${error.message}`));
-          }
-        });
-      }).on('error', (error) => {
-        if (url === API_URL) {
-          console.log('⚠️  HTTPS failed, trying HTTP...');
-          tryFetch(FALLBACK_API_URL, http);
-        } else {
-          reject(new Error(`Failed to fetch products: ${error.message}`));
+    https.get(`${API_BASE_URL}/api/products`, (res) => {
+      let data = '';
+      res.on('data', (chunk) => data += chunk);
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(data));
+        } catch (e) {
+          reject(e);
         }
       });
-    };
-
-    tryFetch(API_URL, https);
+    }).on('error', reject);
   });
 }
 
-/**
- * Extract SEO data from a product
- */
-export function extractSEOData(product) {
-  const slug = product.slug;
-  const title = product.meta_title || `${product.name} | Khalid Electronics`;
-  const description = product.meta_description || product.short_description || product.long_description || `Buy ${product.name} at the best price in Kenya.`;
-  
-  // Get first image or fallback
-  const image = product.images && product.images.length > 0 
-    ? product.images[0].image_url 
-    : 'https://khalidelectronics.co.ke/og-image.jpg';
-  
-  const canonicalUrl = `https://khalidelectronics.co.ke/product/${slug}`;
-  
-  // Parse JSON-LD schema (might be string or object)
-  let jsonLdSchema;
-  if (typeof product.json_ld_schema === 'string') {
-    try {
-      jsonLdSchema = JSON.parse(product.json_ld_schema);
-    } catch (e) {
-      jsonLdSchema = null;
-    }
-  } else {
-    jsonLdSchema = product.json_ld_schema;
-  }
-  
-  // Fallback schema if not provided
-  if (!jsonLdSchema) {
-    jsonLdSchema = {
-      "@context": "https://schema.org/",
-      "@type": "Product",
-      "name": product.name,
-      "description": description,
-      "image": [image],
-      "sku": product.id?.toString() || slug,
-      "offers": {
-        "@type": "Offer",
-        "url": canonicalUrl,
-        "priceCurrency": product.price_currency || "KES",
-        "price": product.min_price?.toString() || product.price?.toString() || "0",
-        "availability": product.total_stock > 0 
-          ? "https://schema.org/InStock" 
-          : "https://schema.org/OutOfStock",
-        "itemCondition": "https://schema.org/NewCondition"
-      }
-    };
-  }
+export async function fetchCategories() {
+  return new Promise((resolve, reject) => {
+    https.get(`${API_BASE_URL}/api/categories`, (res) => {
+      let data = '';
+      res.on('data', (chunk) => data += chunk);
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(data));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }).on('error', reject);
+  });
+}
 
+export async function fetchBlogs() {
+  return new Promise((resolve, reject) => {
+    https.get(`${API_BASE_URL}/api/blogs`, (res) => {
+      let data = '';
+      res.on('data', (chunk) => data += chunk);
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(data));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }).on('error', reject);
+  });
+}
+
+export function extractSEOData(product) {
+  const name = product.name || 'Product';
+  const brand = 'Khalid Electronics';
+  
+  // Meta title - ensure it's a string
+  const metaTitle = String(product.meta_title || `${name} Price in Kenya | ${brand}`);
+  
+  // Meta description - ensure it's a string
+  const metaDescription = String(
+    product.meta_description || 
+    product.short_description || 
+    product.long_description || 
+    `Buy ${name} at the best price in Kenya. Fast delivery and pay on delivery available at ${brand}.`
+  );
+  
+  // Clean and truncate title
+  const title = metaTitle.length > 60 ? metaTitle.substring(0, 57) + '...' : metaTitle;
+  
+  // Clean and truncate description
+  let description = metaDescription.replace(/\s+/g, ' ').trim();
+  if (description.length > 160) {
+    description = description.substring(0, 157) + '...';
+  }
+  
   return {
-    slug,
     title,
     description,
-    image,
-    canonicalUrl,
-    jsonLdSchema
+    image: product.image_url || product.images?.[0]?.url || '/khalid-logo.png',
+    price: product.price || 0,
+    currency: 'KES',
+    availability: product.stock_quantity > 0 ? 'InStock' : 'OutOfStock',
+    brand: product.brand || 'Khalid Electronics',
+    sku: product.sku || product.id,
+    category: product.category?.name || 'Electronics'
   };
-}
-
-/**
- * Fetch all categories from the API
- */
-export async function fetchCategories() {
-  const CATEGORIES_API_URL = 'https://khalidelectronics.co.ke/api/categories';
-  const FALLBACK_CATEGORIES_URL = 'http://khalidelectronics.co.ke/api/categories';
-  
-  console.log('🏷️  Fetching categories from API...');
-  
-  return new Promise((resolve, reject) => {
-    const tryFetch = (url, protocol) => {
-      protocol.get(url, (res) => {
-        let data = '';
-
-        res.on('data', (chunk) => {
-          data += chunk;
-        });
-
-        res.on('end', () => {
-          try {
-            const categories = JSON.parse(data);
-            
-            if (!Array.isArray(categories)) {
-              throw new Error('API did not return an array');
-            }
-
-            console.log(`✅ Fetched ${categories.length} categories`);
-            resolve(categories);
-          } catch (error) {
-            reject(new Error(`Failed to parse categories response: ${error.message}`));
-          }
-        });
-      }).on('error', (error) => {
-        if (url === CATEGORIES_API_URL) {
-          console.log('⚠️  HTTPS failed, trying HTTP...');
-          tryFetch(FALLBACK_CATEGORIES_URL, http);
-        } else {
-          reject(new Error(`Failed to fetch categories: ${error.message}`));
-        }
-      });
-    };
-
-    tryFetch(CATEGORIES_API_URL, https);
-  });
-}
-
-// CLI usage
-if (import.meta.url === `file://${process.argv[1]}`) {
-  fetchProducts(true)
-    .then(products => {
-      console.log(`\n📊 Sample product SEO data:\n`);
-      const sample = extractSEOData(products[0]);
-      console.log(JSON.stringify(sample, null, 2));
-    })
-    .catch(error => {
-      console.error('❌ Error:', error.message);
-      process.exit(1);
-    });
 }

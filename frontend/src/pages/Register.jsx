@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "../components/common/SEO";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../context/AuthContext";
 
@@ -99,9 +99,12 @@ export default function Register() {
 
   return (
     <>
-      <Helmet>
-        <title>Register - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="Create Account | Khalid Electronics"
+        description="Register for an account at Khalid Electronics Kenya to enjoy faster checkout and order tracking."
+        url="https://khalidelectronics.co.ke/register"
+        noIndex={true}
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

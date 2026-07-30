@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "../components/common/SEO";
 
 export default function OrderSuccess() {
   const location = useLocation();
@@ -24,9 +24,12 @@ export default function OrderSuccess() {
 
   return (
     <div className="bg-white min-h-screen pb-20">
-      <Helmet>
-        <title>Order Placed Successfully - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="Order Placed Successfully | Khalid Electronics"
+        description="Your order has been placed successfully at Khalid Electronics Kenya."
+        url="https://khalidelectronics.co.ke/order-success"
+        noIndex={true}
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200 mb-10 text-center">
         <h1 className="text-2xl font-bold uppercase tracking-tight text-gray-900 mb-2">

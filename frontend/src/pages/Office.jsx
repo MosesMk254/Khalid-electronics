@@ -1,16 +1,14 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import SEO from "../components/common/SEO";
 
 export default function Office() {
   return (
     <div className="bg-white min-h-screen">
-      <Helmet>
-        <title>Office Supplies - Khalid Electronics</title>
-        <meta
-          name="description"
-          content="Office supplies and equipment at Khalid Electronics"
-        />
-      </Helmet>
+      <SEO
+        title="Office Supplies & Equipment | Khalid Electronics"
+        description="Shop office supplies and equipment at Khalid Electronics Kenya. Quality products for your office needs."
+        url="https://khalidelectronics.co.ke/office"
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -47,6 +47,7 @@ export default function Contact() {
       <SEO
         title="Contact Khalid Electronics | Customer Support Kenya"
         description="Contact Khalid Electronics in Nairobi. Visit us at Jamia Mall, call, email or WhatsApp for help with smartphones, laptops, tablets & electronics."
+        url="https://khalidelectronics.co.ke/contact"
         jsonLdSchema={contactSchema}
       />
 
@@ -247,6 +248,38 @@ export default function Contact() {
                 </a>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div className="mt-16">
+          <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
+            Browse Our Products
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Link to="/shop?category=brand-new-iphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">iPhones</span>
+            </Link>
+            <Link to="/shop?category=samsung-smartphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Samsung</span>
+            </Link>
+            <Link to="/shop?category=macbooks" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">MacBooks</span>
+            </Link>
+            <Link to="/shop?category=laptops" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Laptops</span>
+            </Link>
+            <Link to="/shop" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">All Products</span>
+            </Link>
+            <Link to="/about" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">About Us</span>
+            </Link>
+            <Link to="/blog" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Blog</span>
+            </Link>
+            <Link to="/track-order" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Track Order</span>
+            </Link>
           </div>
         </div>
       </div>

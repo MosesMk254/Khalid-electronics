@@ -250,6 +250,7 @@ export default function Shop() {
       <SEO
         title="Shop New Smartphones, Laptops & Apple Products | Samsung Store Kenya | Khalid Electronics"
         description="Browse new smartphones, laptops, tablets & cameras in Kenya. Shop Samsung, Apple products with warranty and fast delivery. Best electronics store in Nairobi."
+        url="https://khalidelectronics.co.ke/shop"
         jsonLdSchema={shopSchema}
       />
 

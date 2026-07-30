@@ -1,16 +1,14 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import SEO from "../components/common/SEO";
 
 export default function Delivery() {
   return (
     <div className="bg-white min-h-screen">
-      <Helmet>
-        <title>Delivery Terms - Khalid Electronics</title>
-        <meta
-          name="description"
-          content="Learn about our delivery terms and shipping policy"
-        />
-      </Helmet>
+      <SEO
+        title="Delivery Terms & Shipping Policy | Khalid Electronics"
+        description="Learn about our delivery terms and shipping policy at Khalid Electronics Kenya. Fast delivery across Nairobi."
+        url="https://khalidelectronics.co.ke/delivery"
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

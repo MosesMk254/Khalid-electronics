@@ -1,16 +1,14 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import SEO from "../components/common/SEO";
 
 export default function Pricing() {
   return (
     <div className="bg-white min-h-screen">
-      <Helmet>
-        <title>Payment & Pricing - Khalid Electronics</title>
-        <meta
-          name="description"
-          content="Learn about our pricing policy and payment options"
-        />
-      </Helmet>
+      <SEO
+        title="Payment & Pricing Policy | Khalid Electronics"
+        description="Learn about our pricing policy and payment options at Khalid Electronics Kenya. Transparent pricing on all electronics."
+        url="https://khalidelectronics.co.ke/pricing"
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

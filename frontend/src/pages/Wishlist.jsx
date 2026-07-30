@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "../components/common/SEO";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
@@ -16,9 +16,11 @@ export default function Wishlist() {
 
   return (
     <>
-      <Helmet>
-        <title>Wishlist - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="My Wishlist | Khalid Electronics"
+        description="View and manage your wishlist of favorite electronics at Khalid Electronics Kenya."
+        url="https://khalidelectronics.co.ke/wishlist"
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

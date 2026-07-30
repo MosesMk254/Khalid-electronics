@@ -1,16 +1,14 @@
-import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
+import SEO from "../components/common/SEO";
 
 export default function PaymentTerms() {
   return (
     <div className="bg-white min-h-screen">
-      <Helmet>
-        <title>Payment Terms - Khalid Electronics</title>
-        <meta
-          name="description"
-          content="Learn about our payment terms and conditions"
-        />
-      </Helmet>
+      <SEO
+        title="Payment Terms & Conditions | Khalid Electronics"
+        description="Learn about our payment terms and conditions at Khalid Electronics Kenya. Secure payment options available."
+        url="https://khalidelectronics.co.ke/payment-terms"
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
 import { Link, useSearchParams } from "react-router-dom";
+import SEO from "../components/common/SEO";
 import api from "../services/api";
 
 export default function OrderTracking() {
@@ -81,13 +81,11 @@ export default function OrderTracking() {
 
   return (
     <div className="bg-white min-h-screen pb-20">
-      <Helmet>
-        <title>Track Your Order - Khalid Electronics</title>
-        <meta
-          name="description"
-          content="Track your order status and delivery information"
-        />
-      </Helmet>
+      <SEO
+        title="Track Your Order | Khalid Electronics"
+        description="Track your order status and delivery information at Khalid Electronics Kenya."
+        url="https://khalidelectronics.co.ke/track-order"
+      />
 
       <div className="bg-[#f4f5f8] py-8 border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -304,6 +302,38 @@ export default function OrderTracking() {
             </div>
           </div>
         )}
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+          <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
+            Browse Our Products
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Link to="/shop?category=brand-new-iphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">iPhones</span>
+            </Link>
+            <Link to="/shop?category=samsung-smartphones" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Samsung</span>
+            </Link>
+            <Link to="/shop?category=macbooks" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">MacBooks</span>
+            </Link>
+            <Link to="/shop?category=laptops" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Laptops</span>
+            </Link>
+            <Link to="/shop" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">All Products</span>
+            </Link>
+            <Link to="/about" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">About Us</span>
+            </Link>
+            <Link to="/contact" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Contact</span>
+            </Link>
+            <Link to="/blog" className="text-center p-4 border border-gray-200 hover:border-accent-500 transition-colors">
+              <span className="text-sm font-medium text-gray-900">Blog</span>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

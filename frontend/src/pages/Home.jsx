@@ -287,7 +287,7 @@ function Home() {
     <div className="bg-white">
       <SEO
         title="Shop Smartphones, Laptops & Apple Products | Samsung Kenya"
-        description="Shop new smartphones, laptops, tablets & electronics in Kenya. Best prices on iPhone, Samsung, MacBook, Apple products with warranty & fast delivery in Nairobi. Trusted electronics store."
+        description="Shop smartphones, laptops & electronics in Kenya. Best prices on iPhone, Samsung, MacBook with warranty & fast delivery in Nairobi."
         url="https://khalidelectronics.co.ke"
         jsonLdSchema={homeSchema}
       />

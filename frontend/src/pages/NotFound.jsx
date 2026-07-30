@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "../components/common/SEO";
 
 export default function NotFound() {
   return (
     <>
-      <Helmet>
-        <title>404 - Page Not Found - Khalid Electronics</title>
-      </Helmet>
+      <SEO
+        title="404 - Page Not Found | Khalid Electronics"
+        description="The page you're looking for doesn't exist. Browse our electronics store for smartphones, laptops and more."
+        noIndex={true}
+      />
 
       <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
         <div className="text-center max-w-2xl">
