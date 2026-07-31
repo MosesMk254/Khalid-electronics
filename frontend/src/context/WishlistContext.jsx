@@ -14,6 +14,7 @@ export const WishlistProvider = ({ children }) => {
   const [wishlistItems, setWishlistItems] = useState([]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return; // SSR-safe
     const savedWishlist = localStorage.getItem("wishlist");
     if (savedWishlist) {
       setWishlistItems(JSON.parse(savedWishlist));
@@ -21,6 +22,7 @@ export const WishlistProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return; // SSR-safe
     localStorage.setItem("wishlist", JSON.stringify(wishlistItems));
   }, [wishlistItems]);
 

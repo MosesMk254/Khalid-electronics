@@ -18,6 +18,10 @@ export default defineConfig({
       deleteOriginFile: false,
     }),
   ],
+  // SSR Configuration
+  ssr: {
+    noExternal: ['react-helmet-async'], // Bundle these for SSR
+  },
   build: {
     minify: "terser",
     cssMinify: "lightningcss",

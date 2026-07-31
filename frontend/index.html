@@ -27,25 +27,7 @@
     <link rel="preconnect" href="https://accounts.google.com" />
     <link rel="dns-prefetch" href="https://accounts.google.com" />
 
-    <!-- Preload critical API endpoints -->
-    <link
-      rel="preload"
-      href="https://khalidelectronics.co.ke/api/products"
-      as="fetch"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="https://khalidelectronics.co.ke/api/categories"
-      as="fetch"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="https://khalidelectronics.co.ke/api/hero-slides"
-      as="fetch"
-      crossorigin
-    />
+    <!-- API preloading handled by runtime, not static HTML -->
 
     <style>
       /* Minimal critical CSS - only loader and performance hints */
@@ -126,11 +108,7 @@
     />
   </head>
   <body>
-    <div id="root">
-      <div class="loader">
-        <div class="spinner"></div>
-      </div>
-    </div>
+    <div id="root"><!--app-html--></div>
 
     <noscript>
       <main>
@@ -206,6 +184,6 @@
       </main>
     </noscript>
 
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/entry-client.jsx"></script>
   </body>
 </html>

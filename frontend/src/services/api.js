@@ -1,6 +1,22 @@
 import axios from "axios";
 
-export const API_BASE_URL = "https://khalidelectronics.co.ke/api";
+// Runtime function to get API base URL
+function getApiBaseUrl() {
+  // In browser, check hostname
+  if (typeof window !== 'undefined') {
+    const isLocalhost = window.location.hostname === 'localhost' || 
+                        window.location.hostname === '127.0.0.1';
+    const url = isLocalhost ? '/api' : 'https://khalidelectronics.co.ke/api';
+    console.log('[API] Runtime URL:', url, '| hostname:', window.location.hostname);
+    return url;
+  }
+  // On server (SSR), use an absolute URL so Node.js can resolve it
+  const port = process.env.PORT || 3000;
+  console.log(`[API] SSR URL: http://localhost:${port}/api`);
+  return `http://localhost:${port}/api`;
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -11,9 +27,13 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = sessionStorage.getItem("access_token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Note: sessionStorage is undefined on the server.
+    // If you need auth on SSR, you'll need to parse cookies from the request instead.
+    if (typeof window !== 'undefined') {
+        const token = sessionStorage.getItem("access_token");
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
     }
     return config;
   },
@@ -34,6 +54,7 @@ api.interceptors.response.use(
       const status = error.response.status;
 
       if (status === 401) {
+        // Handle unauthorized
       }
     }
 

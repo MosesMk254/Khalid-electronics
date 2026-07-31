@@ -9,6 +9,7 @@ const debouncedLocalStorage = (() => {
   return (key, value) => {
     if (timeoutId) clearTimeout(timeoutId);
     timeoutId = setTimeout(() => {
+      if (typeof window === 'undefined') return; // SSR-safe
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch (e) {
@@ -23,6 +24,7 @@ export function CartProvider({ children }) {
   
   // Lazy initialization with error handling
   const [cartItems, setCartItems] = useState(() => {
+    if (typeof window === 'undefined') return []; // SSR-safe
     try {
       const saved = localStorage.getItem("khalid_cart");
       return saved ? JSON.parse(saved) : [];
@@ -34,6 +36,7 @@ export function CartProvider({ children }) {
   
   const [coupon, setCoupon] = useState(null);
   const [shippingCity, setShippingCity] = useState(() => {
+    if (typeof window === 'undefined') return "nairobi"; // SSR-safe
     try {
       return localStorage.getItem("khalid_shipping_city") || "nairobi";
     } catch (e) {
@@ -42,6 +45,7 @@ export function CartProvider({ children }) {
   });
   
   const [customCityName, setCustomCityName] = useState(() => {
+    if (typeof window === 'undefined') return ""; // SSR-safe
     try {
       return localStorage.getItem("khalid_custom_city") || "";
     } catch (e) {

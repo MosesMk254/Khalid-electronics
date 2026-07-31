@@ -31,11 +31,13 @@ export const currencies = {
 
 export function CurrencyProvider({ children }) {
   const [currency, setCurrency] = useState(() => {
+    if (typeof window === 'undefined') return "KES"; // SSR-safe
     const saved = localStorage.getItem("selectedCurrency");
     return saved || "KES";
   });
 
   useEffect(() => {
+    if (typeof window === 'undefined') return; // SSR-safe
     localStorage.setItem("selectedCurrency", currency);
   }, [currency]);
 

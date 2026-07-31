@@ -6,9 +6,14 @@ const AuthContext = createContext();
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loading, setLoading] = useState(true);
+  // Start with loading=false during SSR, will be set to true in useEffect on client
+  const [loading, setLoading] = useState(typeof window === 'undefined' ? false : true);
 
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      setLoading(false);
+      return; // SSR-safe
+    }
     const token = sessionStorage.getItem("access_token");
     const storedUser = sessionStorage.getItem("user");
 
@@ -23,8 +28,10 @@ export function AuthProvider({ children }) {
     const response = await api.post("/auth/login", { email, password });
     const data = response.data;
 
-    sessionStorage.setItem("access_token", data.access_token);
-    sessionStorage.setItem("user", JSON.stringify(data.user));
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem("access_token", data.access_token);
+      sessionStorage.setItem("user", JSON.stringify(data.user));
+    }
 
     setUser(data.user);
     setIsAuthenticated(true);
@@ -35,7 +42,7 @@ export function AuthProvider({ children }) {
     const response = await api.post("/auth/register", userData);
     const data = response.data;
 
-    if (data.access_token) {
+    if (data.access_token && typeof window !== 'undefined') {
       sessionStorage.setItem("access_token", data.access_token);
       sessionStorage.setItem("user", JSON.stringify(data.user));
       setUser(data.user);
@@ -52,8 +59,10 @@ export function AuthProvider({ children }) {
       });
       const data = response.data;
 
-      sessionStorage.setItem("access_token", data.access_token);
-      sessionStorage.setItem("user", JSON.stringify(data.user));
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem("access_token", data.access_token);
+        sessionStorage.setItem("user", JSON.stringify(data.user));
+      }
 
       setUser(data.user);
       setIsAuthenticated(true);
@@ -64,8 +73,10 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    sessionStorage.removeItem("access_token");
-    sessionStorage.removeItem("user");
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem("access_token");
+      sessionStorage.removeItem("user");
+    }
     setUser(null);
     setIsAuthenticated(false);
   };
