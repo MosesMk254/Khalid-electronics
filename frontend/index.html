@@ -1,23 +1,34 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <title>Shop Smartphones, Laptops &amp; Apple Products | Samsung Kenya</title>
+    <meta name="description" content="Shop new smartphones, laptops, tablets & Apple products in Kenya. Best Samsung store & electronics shop in Nairobi. iPhone & MacBook with warranty & delivery." />
+    <link rel="canonical" href="https://khalidelectronics.co.ke/" />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Shop Smartphones, Laptops &amp; Apple Products | Samsung Kenya" />
+    <meta property="og:description" content="Shop new smartphones, laptops, tablets & Apple products in Kenya. Best Samsung store & electronics shop in Nairobi. iPhone & MacBook with warranty & delivery." />
+    <meta property="og:image" content="/khalid-logo.png" />
+    <meta property="og:url" content="https://khalidelectronics.co.ke/" />
+    <meta property="og:type" content="product" />
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Shop Smartphones, Laptops &amp; Apple Products | Samsung Kenya" />
+    <meta name="twitter:description" content="Shop new smartphones, laptops, tablets & Apple products in Kenya. Best Samsung store & electronics shop in Nairobi. iPhone & MacBook with warranty & delivery." />
+    <meta name="twitter:image" content="/khalid-logo.png" />
+  
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/khalid-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Shop new smartphones, laptops, tablets & Apple products in Kenya. Best Samsung store & electronics shop in Nairobi. iPhone & MacBook with warranty & delivery."
-    />
     <meta name="theme-color" content="#1a1a2e" />
-    <title>Smartphones, Laptops & Apple Products | Khalid Electronics</title>
-
+    
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-KZ0LBEYYBL"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-
       gtag('config', 'G-KZ0LBEYYBL');
     </script>
 
@@ -27,7 +38,7 @@
     <link rel="preconnect" href="https://accounts.google.com" />
     <link rel="dns-prefetch" href="https://accounts.google.com" />
 
-    <!-- API preloading handled by runtime, not static HTML -->
+    <!-- API preloading handled by runtime through proxy, not static HTML -->
 
     <style>
       /* Minimal critical CSS - only loader and performance hints */
@@ -37,26 +48,6 @@
       #root {
         min-height: 100vh;
         background: #f9fafb;
-      }
-      .loader {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 100vh;
-      }
-      .spinner {
-        width: 3rem;
-        height: 3rem;
-        border: 3px solid #e5e7eb;
-        border-top-color: #1f2937;
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-        will-change: transform;
-      }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
       }
       /* Performance hint for images */
       img {
@@ -102,12 +93,10 @@
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   </head>
   <body>
+    <!-- The exact placeholder Express searches for to inject React HTML -->
     <div id="root"><!--app-html--></div>
 
     <noscript>
@@ -184,6 +173,7 @@
       </main>
     </noscript>
 
+    <!-- Client-side React entry point (required for hydration) -->
     <script type="module" src="/src/entry-client.jsx"></script>
   </body>
 </html>

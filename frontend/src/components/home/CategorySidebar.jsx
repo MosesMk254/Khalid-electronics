@@ -112,13 +112,17 @@ export default function CategorySidebar({ showDropdown }) {
     try {
       setLoading(true);
       const response = await api.get("/categories");
-      const topLevel = response.data.filter((cat) => !cat.parent_id);
+      
+      // Ensure response.data is an array
+      const data = Array.isArray(response.data) ? response.data : [];
+      const topLevel = data.filter((cat) => !cat.parent_id);
       const sorted = topLevel.sort(
         (a, b) => (a.display_order || 0) - (b.display_order || 0),
       );
       setCategories(sorted);
     } catch (err) {
-      console.error(err);
+      console.error('Error fetching categories:', err);
+      setCategories([]);
     } finally {
       setLoading(false);
     }

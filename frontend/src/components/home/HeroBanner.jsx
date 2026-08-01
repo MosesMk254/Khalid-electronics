@@ -77,7 +77,7 @@ function HeroSlider() {
 
   return (
     <div className="flex-1 relative flex items-center min-h-[400px] sm:min-h-[450px] md:min-h-[520px] overflow-hidden">
-      {slides.map((slide, index) => (
+      {Array.isArray(slides) && slides.map((slide, index) => (
         <div
           key={slide.id}
           className={`absolute inset-0 w-full h-full flex flex-col md:flex-row transition-opacity duration-1000 ease-in-out ${

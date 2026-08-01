@@ -44,9 +44,25 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => {
-    if (response.data === undefined || response.data === null) {
-      response.data = Array.isArray(response.data) ? [] : {};
+    // Strict validation: Reject HTML responses (backend serving SPA fallback)
+    const contentType = response.headers['content-type'] || '';
+    
+    if (contentType.includes('text/html')) {
+      console.error('[API] Received HTML instead of JSON:', response.config.url);
+      return Promise.reject(new Error('API returned HTML instead of JSON. Check proxy configuration.'));
     }
+    
+    // Reject string responses that aren't JSON
+    if (typeof response.data === 'string' && !contentType.includes('application/json')) {
+      console.error('[API] Received non-JSON string response:', response.config.url);
+      return Promise.reject(new Error('API returned non-JSON response.'));
+    }
+    
+    // Default to empty array for null/undefined responses (most API endpoints return arrays)
+    if (response.data === undefined || response.data === null) {
+      response.data = [];
+    }
+    
     return response;
   },
   (error) => {

@@ -78,12 +78,12 @@ export const StreamingProductsProvider = ({ children }) => {
       }
 
       setCategories(allCategories);
-      setLoading(false); 
       setCachedData("categories", allCategories);
       lastFetchRef.current = Date.now();
       
       return allCategories;
     } catch (err) {
+      console.error("Failed to load categories:", err);
       setError("Failed to load categories");
       const cached = getCachedData("categories");
       if (cached?.data) {
@@ -92,6 +92,8 @@ export const StreamingProductsProvider = ({ children }) => {
       }
       setCategories([]);
       return [];
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -144,6 +146,7 @@ export const StreamingProductsProvider = ({ children }) => {
         return [];
       } finally {
         isFetchingRef.current = false;
+        setLoading(false);
       }
     });
   }, [products, CACHE_DURATION]);

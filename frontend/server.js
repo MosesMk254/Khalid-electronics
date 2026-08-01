@@ -16,12 +16,20 @@ async function createServer() {
     next();
   });
 
-  // IMPORTANT: API proxy MUST be first to intercept /api requests
+  // IMPORTANT FIX: Use 'filter' instead of mounting at '/api' to prevent path stripping
   app.use('/api', createProxyMiddleware({
     target: 'https://khalidelectronics.co.ke',
     changeOrigin: true,
     secure: false,
-    logLevel: 'silent',
+    logLevel: 'debug',
+    pathRewrite: (path, req) => {
+      // Express strips the '/api' prefix, meaning 'path' arrives as '/categories'
+      // We manually attach '/api' back onto the front before sending it to the live server
+      return '/api' + path;
+    },
+    onProxyReq: (proxyReq, req) => {
+      console.log('[PROXY] Proxying:', req.method, req.originalUrl, '→', proxyReq.path);
+    },
   }));
 
   // Create Vite server in middleware mode
@@ -32,19 +40,26 @@ async function createServer() {
     appType: 'custom',
   });
 
-  // Use vite's connect instance as middleware (Fixes Client Hydration issue)
+  // Let Vite handle its own assets BEFORE the SSR handler intercepts them
   app.use(vite.middlewares);
 
-  // Catch-all route handler for SSR 
+  // Catch-all route handler for SSR
   app.use(/.*/, async (req, res, next) => {
     const url = req.originalUrl;
     
-    // 1. Skip API requests
+    // 1. Skip API requests (though the proxy should have caught them first)
     if (url.startsWith('/api')) return next();
     
-    // 2. Skip requests for static files (anything with a file extension)
-    // This prevents the server from trying to SSR .json, .css, .js, or image files
-    if (url.match(/\.[a-zA-Z0-9]+$/)) {
+    // 2. Strip query parameters (e.g., ?v=adaafdd3) before checking the file extension
+    const urlWithoutQuery = url.split('?')[0];
+    
+    // 3. Skip requests for static files (anything with a file extension)
+    // Let Vite middleware handle these
+    if (
+      urlWithoutQuery.match(/\.[a-zA-Z0-9]+$/) || 
+      urlWithoutQuery.startsWith('/@') || 
+      urlWithoutQuery.startsWith('/__vite')
+    ) {
       return next();
     }
 

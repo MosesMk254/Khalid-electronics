@@ -5,12 +5,13 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { StreamingProductsProvider } from "./context/StreamingProductsContext";
 
-const Home = lazy(() => import(/* webpackPrefetch: true */ "./pages/Home"));
-const Shop = lazy(() => import(/* webpackPrefetch: true */ "./pages/Shop"));
-const ProductDetail = lazy(
-  () => import(/* webpackPrefetch: true */ "./pages/ProductDetail"),
-);
+// 1. IMPORTANT FIX: Statically import critical, above-the-fold pages for SSR
+import Home from "./pages/Home";
+import Shop from "./pages/Shop"; 
+import ProductDetail from "./pages/ProductDetail";
+import Category from "./pages/Category";
 
+// 2. Keep lazy loading for non-critical pages
 const Cart = lazy(() => import("./pages/Cart"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const Blog = lazy(() => import("./pages/Blog"));
@@ -32,7 +33,6 @@ const Register = lazy(() => import("./pages/Register"));
 const Account = lazy(() => import("./pages/Account"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
 const Search = lazy(() => import("./pages/Search"));
-const Category = lazy(() => import("./pages/Category"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Admin = lazy(() => import("./pages/Admin"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
